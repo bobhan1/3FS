@@ -64,14 +64,33 @@ ctest --test-dir build/dev --output-on-failure -R test_monitor_collector
 
 ## 3. 指标如何从业务线程进入 ClickHouse
 
+<a name="fig-11"></a>
+
+**图 11　从采样到入库，两处队列在哪里** · [图索引](README.md#按图阅读)
+
 ```text
-业务线程 addSample
-  → 进程内 Recorder 收集计数或构造分布
-  → reporter 发给 monitor_collector
-  → 输入 RPC 队列 → 分表组批 → 待写批次队列
-  → writer 调用 ClickHouseClient
-  → counters / distributions → Grafana
+  application process                 monitor_collector
+
+  addSample -> Recorder               +----------------------+
+                  |                   | inputQueue_          |
+               reporter ---- RPC ---->| one item per RPC     |
+                  ^                   +----------+-----------+
+                  +------ accepted --------------+  (enqueue)
+                                                 |
+                                           group by table
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | readyQueue_          |
+                                      | one item per batch   |
+                                      +----------+-----------+
+                                                 |
+                                              writer
+                                                 v
+  Grafana <---- counters / distributions <--- ClickHouse
 ```
+
+先追一批非空样本。`accepted` 表示服务端已接收非空批次，合批和数据库提交可以稍后进行。[上报客户端](../../src/common/monitor/MonitorCollectorClient.cc#L24) 等待 RPC 后没有检查返回值，仅凭本地 `commit` 成功也无法证明样本已入队。反向看背压，writer 持续落后时可能先占满 `readyQueue_`，合批线程阻塞后，`inputQueue_` 也可能逐渐填满，直到上报方等待。
 
 按 [Grafana 部署说明](../../deploy/grafana/README.md) 设置两张表、collector 的数据库连接和进程的 `common.monitor.reporters`。模板中可能是空数组，服务启动成功也可能完全没有上报。RPC 指标还要核对对应网络客户端的 `default_report_metrics`。若图表断档，先查最新样本时间、上报者集合和 collector 自身日志。
 

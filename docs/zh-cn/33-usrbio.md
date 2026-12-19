@@ -25,6 +25,31 @@
 
 两个进程的虚拟地址可以完全不同。应用把注册时的 16 字节 ID 和相对偏移写入请求，挂载进程按 ID 找本地映射，再加同一个偏移。文件端也类似，实际请求使用 inode ID 和文件偏移。[IoArgs](../../src/fuse/IoRing.h#L31) 中的 userdata 是随完成项原样送回的标记，守护进程无需理解 Python 对象。
 
+<a name="fig-33"></a>
+
+**图 33　两个虚拟地址如何落到同一段共享数据** · [图索引](README.md#按图阅读)
+
+```text
+  application              shared ring                FUSE mount
+
+  prepare -----------> IoArgs[i]: bufId, bufOff
+                        SQE: i, userdata -----------> resolve bufId
+                                                           |
+  base A + bufOff                                   base B + bufOff
+         |                                                 |
+         |               shared data IOV                   |
+         +-------------------+         +-------------------+
+                             |         |
+                             v         v
+                 +----------+-----------+----------+
+                 |          |   bytes   |          |
+                 +----------+-----------+----------+
+
+  consume <---------- CQE: i, result, userdata <----- I/O complete
+```
+
+上排传递定位信息，中间是另一块共享映射，下排交还结果。挂载进程用 `i` 找到参数槽，再用 `bufId` 找到缓冲区。完成后，应用凭 CQE 中的 `i` [回收槽位](../../src/lib/api/FuseIo.cc#L1399)，Python 绑定也用它[取回原来的切片](../../src/lib/py/fuse_io_binding.cc#L550)。两个进程可以把同一 IOV 映射到不同的基址 A、B。图中的 `bytes` 由同一偏移定位，文件偏移另由 `fileOff` 给出。
+
 ### 两条注册路径
 
 [regModeLocked](../../src/lib/api/FuseIo.cc#L93) 首次使用某挂载点时探测 `3fs-virt/iovs/features`，将决定缓存在进程内。样例 [iov_fd_register](../../configs/hf3fs_fuse_main.toml#L33) 为 false。即使挂载支持，应用也可以在进程启动前用 `HF3FS_USRBIO_FD_REG=0` 选择路径协议。

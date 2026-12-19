@@ -85,6 +85,30 @@
 | 10001 秒的一次检查更新 secondary | primary 仍旧，secondary 为 10001 | [Rust 引擎](../../src/storage/chunk_engine/src/core/engine.rs#L756)逐项比较，任一项大于上界都拒绝 |
 | 10000.8 秒读同一版 X | primary 变成 10000，secondary 也未越界 | 秒级比较允许相等，这次访问本身不足以阻止删除 |
 
+<a name="fig-24"></a>
+
+**图 24　同一份淘汰候选遇到三种并发操作** · [图索引](README.md#按图阅读)
+
+```text
+              Scan at 10000.2 s: ETag X, bounds (10000,10000)
+                                     |
+            +------------------------+------------------------+
+            v                        v                        v
+    replace X with Y         check at 10001 s         read at 10000.8 s
+            |                        |                        |
+            v                        v                        v
+         ETag Y                   ETag X                   ETag X
+            |                secondary = 10001         primary = 10000
+            |                        |               secondary <= 10000
+            v                        v                        v
+         Y != X                10001 > 10000            both <= 10000
+            |                        |                        |
+            v                        v                        v
+      REJECT delete            REJECT delete          PASS these checks
+```
+
+对比中间和右边两条路径。执行删除的副本即便在两种情况下都看到了访问更新，也只会拦下跨过秒级边界的那次删除。右边通过了版本与访问时间检查，EC 的原子批次仍可能因已有 `GcChunk` 失败。
+
 所以不能从“扫描开始后读过”推导出严格的读租约。时间戳精度、是否请求更新以及更新是否生效都很重要。访问保护也不依赖排序使用的 secondary 有效期，两处判断读取的是不同条件。
 
 [CR 路径](../../src/client/kvcache/KvCacheRemove.cc#L169)将删 Meta 和删 Data 放进同链原子批次。[EC 路径](../../src/client/kvcache/KvCacheRemove.cc#L208)则原子地删 Meta 和创建带 `FailIfExists` 的 GcChunk。有正在迁移的记录时，这个条件阻止旧清单抢占对方。成功后尽力删除分片，失败仍保留 GcChunk 并向上返回逻辑删除成功。清单必须携带 `ec_groups`，否则会把显式分组误当作按映射推算的隐式组。

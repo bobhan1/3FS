@@ -4,7 +4,52 @@
 
 本导读基于 [deepseek-ai/3FS 的 vnext 快照 1ef19c8](https://github.com/deepseek-ai/3FS/tree/1ef19c8e60e3f6f5efdaa95c640c5ca7969bfc03)，与 [main 快照 e23f2af](https://github.com/deepseek-ai/3FS/tree/e23f2af4a0c39a4270888737a35a7327a5e59a5d) 对照。建议打开 [仓库随附论文](../3fs_paper.pdf) 和 [架构图](../images/3fs_architecture.png)，边读边在源码链接处核对。文中的行号对应上述 vnext 快照。
 
-全书分成 35 篇。第一次阅读可以从 [一份 512 GiB 检查点的发布](01-architecture.md) 开始，已有分布式存储经验则可以直接试 [综合案例](35-casebook.md)。下方按问题列出阅读路线，再按基础章节和深入专题给出索引。每篇顶部都能返回这里。
+全书分成 35 篇。第一次阅读可以从 [一份 512 GiB 检查点的发布](01-architecture.md) 开始，已有分布式存储经验则可以直接试 [综合案例](35-casebook.md)。也可以先[按图阅读](#按图阅读)，再选择一条路线深入源码。每篇顶部都能返回这里。
+
+<a name="fig-00"></a>
+
+**图 00　从客户端入口到存储节点**
+
+```text
+  CLIENTS                            METADATA AND CONTROL
+
+  +-------------------------+        +---------+       +--------------+
+  | mount: FUSE and USRBIO  |--open->|  Meta   |------>|              |
+  | native FS: in process   |        +---------+       | FoundationDB |
+  +-------------------------+        +---------+       |              |
+  | KVCache SDK: by key     |        |  mgmtd  |------>|              |
+  +-----+--------+----------+        +----+----+       +--------------+
+        |        ^                        |
+        |        +-------- routing -------+
+        |
+        |   DATA PATH
+        v
+  +-----+-------------------+        +-----------------+
+  |     Storage cluster     |<-------| EC / GC workers |
+  |   +-----------------+   |        +-----------------+
+  |   |  Chunk Engine   |   |
+  |   +--------+--------+   |
+  +------------+------------+
+               |
+               +-------> RocksDB index
+               +-------> local data files
+```
+
+从左上角选入口。普通文件先向 Meta 取得布局，KVCache 按键定位。三种客户端都用管理服务提供的路由直连 Storage。左侧向下的箭头是三个入口共用的数据路径。图中省略了客户端主动刷新、服务心跳和 Meta 查长度等辅助调用，具体关系见[第 01 章](01-architecture.md)。
+
+## 按图阅读
+
+图号对应章号。点击题目直接跳到图和解读，在终端里可以搜索 `图 03` 这样的编号。每张图使用等宽 ASCII 字符，图中文字保留源码中的英文名称。
+
+| 主题 | 图解 |
+| --- | --- |
+| 从文件到检查点 | [01 客户端寻址](01-architecture.md#fig-01) · [03 跨块切分](03-file-io.md#fig-03) · [33 共享缓冲区](33-usrbio.md#fig-33) · [35 两次改名](35-casebook.md#fig-35) |
+| 名字与事务 | [02 丢失回包](02-metadata.md#fig-02) · [17 FDB 冲突](17-fdb.md#fig-17) · [18 多写者解锁](18-meta-cache.md#fig-18) · [19 恢复与清理](19-trash.md#fig-19) |
+| 写入与恢复 | [04 副本版本](04-chain-replication.md#fig-04) · [07 写时复制](07-chunk-engine.md#fig-07) · [08 切链](08-placement.md#fig-08) · [22 两层游标](22-resync.md#fig-22) · [14 布局迁移](14-migration.md#fig-14) |
+| 分片与键值 | [05 CR 与 EC 分组](05-erasure-coding.md#fig-05) · [25 缺片恢复](25-ec-codec.md#fig-25) · [06 覆盖可见性](06-kvcache.md#fig-06) · [24 淘汰竞争](24-kvcache-gc.md#fig-24) · [13 共享块](13-blobkv.md#fig-13) · [23 稀疏写](23-blobdir.md#fig-23) |
+| 网络与调度 | [09 RDMA 方向](09-rdma.md#fig-09) · [16 协程等待环](16-coroutines.md#fig-16) · [26 RPC 超时](26-rpc.md#fig-26) · [27 多端口限流](27-rdma-admission.md#fig-27) |
+| 性能与实验 | [10 批次拖尾](10-performance.md#fig-10) · [12 故障后负载](12-labs.md#fig-12) · [15 停服时序](15-fault-testing.md#fig-15) · [20 磁盘预算](20-storage-qos.md#fig-20) · [21 旧读回填](21-hot-chunk-cache.md#fig-21) · [31 预约重试](31-deep-labs.md#fig-31) |
+| 观测与管理 | [11 指标入库](11-operations.md#fig-11) · [28 日志阻塞](28-tracing.md#fig-28) · [29 配置下发](29-configuration.md#fig-29) · [30 路由缓存](30-routing.md#fig-30) · [32 分配头部](32-memory.md#fig-32) · [34 同步进度](34-webui.md#fig-34) |
 
 ## 先选一条路线
 

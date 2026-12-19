@@ -61,6 +61,26 @@ chainId   = chains[partition × P + offset]
 - **CR 写入**　[writeCR](../../src/client/kvcache/KvCacheWrite.cc#L299) 把数据写入和 Meta 条件更新放在同一批。若长度为零则移除旧 Data，只留 Meta。因此读成功且长度为 0 是有效命中。键不存在时，底层返回空可选值，由[公共 SDK](../../src/client/kvcache/lib/KvCacheLib.cc#L869)转换成每项的 `kChunkNotFound`。若旧值为 EC，还要记录待清理的旧片。
 - **EC 覆盖**　[写入准备](../../src/client/kvcache/KvCacheWrite.cc#L542)先解析组和检查链。不可用片数超过 `max_tolerated_failures`（默认 0）会报错。接下来[第一批更新](../../src/client/kvcache/KvCacheWrite.cc#L588)删除旧 Meta、必要时删除旧 Data，同时创建或按标签更新 GC 记录。此时读者找不到 Meta，可以读到 miss。然后客户端编码并逐链按期望标签写片，最后[提交批次](../../src/client/kvcache/KvCacheWrite.cc#L680)新建 Meta 并按 `gcEtag` 删除或改写 GC 记录。有旧片待清理时，已提交的 Meta 可以和清理记录共存。
 
+<a name="fig-06"></a>
+
+**图 06　覆盖期间的两次提交与读者可见性** · [图索引](README.md#按图阅读)
+
+```text
+                 t1                               t2        time -->
+                 remove Meta                      create Meta
+                 |                                |
+                 v                                v
+Meta     v1 -----+----------- absent -------------+------ v2
+                 |                                |
+writer           |  encode --> fragments written  |
+                 |                                |
+GC               +--------- in progress ----------+-- remove or retain
+                 |                                |
+check    hit v1  |  miss                 miss     |  hit v2
+```
+
+假设单个写者顺利完成覆盖，读者按图中时刻查询 Meta。即使所有分片都已写完，只要第二次 `multiUpdate` 还没发布新 Meta，普通读也会在[检查 Meta](../../src/client/kvcache/KvCacheRead.cc#L334)时返回缺失。若仍需清理旧片，提交时会[保留剩余清理记录](../../src/client/kvcache/KvCacheWrite.cc#L705)。
+
 对照[第 05 章](05-erasure-coding.md)的通用 Blob 后台转换，那里直到发布才删除旧 D。这里缓存覆盖允许有一段不可见时间。若应用把缓存当作唯一数据源，单次 `check` 成功无法保证下次读取也命中。
 
 **两个写者竞争。** 已经提交的键默认有 30 秒覆盖保护，过早覆盖返回 `kBlobAlreadyExists`。另一个写者仍在写片时，若新写完全覆盖原来的分片链，可使用 30 秒的 `overwrite_in_progress_after`。若无法完全覆盖，或用 CR 接管 EC，默认要等 `preempt_inprogress_write_after=300s`，过早接管会遇到 `kWriteConflict`。原写者可能在清理之后才写完其他链，留下失去 GC 引用的孤片。由此能理解[逐链覆盖判断](../../src/client/kvcache/KvCacheWrite.cc#L566)和[两套保护窗口](../../src/client/kvcache/KvCacheClient.h#L1113)存在的原因。

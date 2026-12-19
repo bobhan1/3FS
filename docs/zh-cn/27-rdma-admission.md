@@ -24,6 +24,29 @@
 | 并发数 | limiter 实例内的信号量 | [同一目录的记录文件](../../src/common/net/NodeSharedConcurrency.cc#L19) 对应一组 System V 信号量，跨端口合计 |
 | 控制策略 | 各自配置 | 带宽遵从已发布的端口策略，并发阈值每次按申请者的配置判定 |
 
+<a name="fig-27"></a>
+
+**图 27　按端口分开的带宽和跨端口共用的并发数** · [图索引](README.md#按图阅读)
+
+```text
+   process A                                  process B
+       |                                          |
+       v                                          v
+  +----------------------+               +----------------------+
+  | device X, port 1     |               | device X, port 2     |
+  | bandwidth: TAT 1     |               | bandwidth: TAT 2     |
+  +----+-----------------+               +--------+-------------+
+       | wait until eligible                      | wait until eligible
+       v                                          v
+  +-------------------------------------------------------------+
+  | shared System V semaphore: one in-flight count across ports |
+  +----+------------------------------------------+-------------+
+       |                                          |
+  try with A's limit                         try with B's limit
+```
+
+假设两个进程加入同一组节点共享资源。交换它们使用的端口，带宽预约会跟着端口走，并发计数仍共用。若 B 改走端口 1，它还会与 A 竞争同一份预约时间 `TAT`。下方两条出口表示两次独立申请，能否通过要分别按申请者的阈值判断。
+
 因此两端口各自还有带宽，仍可能卡在同一并发总数。两个容器都写 `/dev/shm` 不能证明共享成功，要核实看到的是同一组文件和同一套 IPC 资源。[记录校验](../../src/common/net/NodeSharedConcurrency.cc#L47) 包含设备号和 inode，[打开信号量集合](../../src/common/net/NodeSharedConcurrency.cc#L115) 还核对 ID、数量和身份数据。只拷贝记录文件无法重建另一进程的运行状态。
 
 [启动初始化](../../src/common/net/RDMAControl.cc#L86) 对已知的设备和可用端口附加映射。启动时某个端口无速率，可在可用后 [首次预留时补建](../../src/common/net/RDMAControl.cc#L158)。启用共享时初始化失败会返回错误，关闭共享时失败则警告并保留本地路径。后者缓存了启动结果，修好目录再热开不等于重新初始化。对应 [DisabledInitializationFailureStaysLocalAfterDirectoryRepair](../../tests/common/net/TestRDMANodeSharedSwitch.cc#L52)。

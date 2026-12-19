@@ -78,6 +78,30 @@ key C → KeyRecord → V,0,n      V = [C 的第 0 部分][补零][Footer]
 
 ## 6. 后台何时能删，何时值得搬
 
+<a name="fig-13"></a>
+
+**图 13　覆盖 A 之后，谁还在引用旧块 U** · [图索引](README.md#按图阅读)
+
+```text
+   KeyStore (current)                      ChunkStore
+
+   KeyRecord(A) -------------------------> +-------------------+
+                                           | X: new A          |
+                                           | Footer: A         |
+                                           +-------------------+
+
+   KeyRecord(B) -------------------------> +-------------------+
+                                           | U: old A, B       |
+                                           | Footer: A, B      |
+                                           +---------+---------+
+                                                     |
+   check A -> X  (moved)  <------- enumerate --------+
+                                                     |
+   check B -> U  (live)   <--------------------------+
+```
+
+以两个单段值为例。先顺着上面的实线看当前读会去哪里，再从 U 的 Footer 反查。A 已换位置，B 仍指向 U。此时只能把 A 的旧区间算作可整理空间，整块删除会一起丢掉 B。
+
 [维护服务](../../src/client/blob_kv/maintenance/ServiceConfig.h#L93)单独运行。Pending 用来记录写入意图或旧引用线索，Candidate 按物理块跟踪条目退出情况和零引用观察时间。以下时间均为源码默认值，不是每块按时完成回收的保证。
 
 1. **等待写入结果。** [未关闭的 Allocation](../../src/client/blob_kv/CandidateMaintenance.cc#L530)默认要同时满足 10 分钟的 Pending 年龄门槛及 30 分钟的未关闭等待时间，取两者最大值。还要检查存储侧时间，避免客户端时钟过慢误判。已关闭且整块确定从未发布时，允许回收的服务可在收集阶段[直接处理](../../src/client/blob_kv/CandidateMaintenance.h#L137)，无需为不存在的读者保留旧版本。

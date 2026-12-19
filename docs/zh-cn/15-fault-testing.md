@@ -51,6 +51,25 @@ sequenceDiagram
 | [FailureDetectedDuringRetry](../../tests/storage/service/TestStorageServiceFailStop.cc#L174) | 写任务启动后，尚未完成时 | 有存活副本时读回提交版本、更新版本都为 1，长度和每个字节匹配。 |
 | [ConcurrentWrites](../../tests/storage/service/TestStorageServiceFailStop.cc#L234) | 同一 chunk 的十个任务仍在途时 | 多副本场景下十个结果的提交版本等于更新版本，版本集合恰为 1 到 10，最后读到版本 10。 |
 
+<a name="fig-15"></a>
+
+**图 15　同一次停服，切换路由的时机决定测试覆盖的路径** · [图索引](README.md#按图阅读)
+
+```text
+                           time ------------------------------------>
+
+  Undetected        stop -- write on old route ----------------> FAIL
+
+  BeforeWrite       stop -- update route -- write -------------> OK
+
+  DuringRetry       stop -- start write ----+------------------> OK
+                                            |
+                                      update route
+                                   (write in flight)
+```
+
+只看仍有幸存副本的场景。把 `update route` 这条线往左移动到写开始之前，第三个测试就失去了在途请求这一条件。要进一步定位重试发生在哪个提交阶段，需要在对应事件上设置同步点。
+
 这个实验也展示了证据的局限。睡眠 2 秒后检查 `!isReady()` 只能确认写任务尚未结束，无法证明已经完成第一跳 Persist。应先等待协程结束再读取结果或销毁注册缓冲区。并发测试中十次写的内容都为 `0xFF`，能够检查版本集合和最终字节，却无法判断版本 10 究竟属于哪个写者。
 
 **可以进一步做的实验。** 给十个任务分别分配不会复用的独立缓冲区，填入写者编号和不同的内容。把等待时间改为两个可控事件，先让指定后继完成本地 Commit 并暂缓回包，确认钩子已命中后才发布新路由，最后释放回包并收齐任务。按返回版本建立“版本到载荷”的映射，再定向检查每个已恢复服务的目标。若未到达钩子，单列为未覆盖，不能记为成功。这是对现有测试的扩展方案。

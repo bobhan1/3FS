@@ -61,6 +61,26 @@
 
 ## 切换、重试和清理分别能保证什么
 
+<a name="fig-14"></a>
+
+**图 14　复制数据和切换主布局发生在不同位置** · [图索引](README.md#按图阅读)
+
+```text
+  inode            startMigration      completeMigration    removeSecondLayout
+                        |                      |                     |
+  primary    A7 --------+-------- A7 ----------+-------- B8 ---------+-- B8
+  secondary  none ------+-------- B8 ----------+-------- A7 ---------+-- none
+                        |                      |                     |
+  Storage               |   source A7          |                     |
+                        |       |              |                     |
+                        |       v  copy        |                     |
+                        |   target B8          |                     |
+                        |                      |                     |
+                     MIGRATING               STALE                INVALID
+```
+
+从中间的 `completeMigration` 竖线看，B8 在复制时就存在，到这次 Meta 事务提交才成为主布局。复制由目标端拉取。最后一列只说明 inode 已不再记录 A7，盘上旧块是否腾空需要另找证据。
+
 **复制中断。** [CopyTask](../../src/migration/worker/CopyTask.cc#L223) 会查询 Pending、Copying、CopyFailed。再次调用 startMigration 出错时，代码仍会 [stat 检查实际状态](../../src/migration/worker/CopyTask.cc#L12)，见到 MIGRATING 就沿用现有第二布局，见到 STALE 则跳过复制。这里没有逐个目标块的持久化断点，也没有比较所有作业参数。应先核对现存布局是否正是预期目标，避免重叠任务操作同一 inode。停止任务也不会自动把 MIGRATING 还原为 INVALID。
 
 **读者拿着旧布局。** 已有句柄可能继续尝试 A。[FUSE](../../src/fuse/AsyncFuse.cc#L2544) 和 [USRBIO](../../src/fuse/IoRing.cc#L287) 的一个补救分支要求发现缺块、设置了 `migration_layout_timeout` 且布局快照足够旧，才重新 stat 并在布局变化时重试。[该参数默认未设置](../../src/fuse/FuseConfig.h#L119)。原生 FS 开启 fillZero 后，[发现缺块且布局已变](../../src/client/fs/Client.cc#L417) 会报错，需 sync 或重开。旧块仍能读到时，不会触发这个缺块分支。切换后若很快恢复写入，旧句柄可能继续读到旧数据，清理阶段的两套校验也可能不再一致。

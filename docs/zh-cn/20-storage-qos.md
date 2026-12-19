@@ -51,6 +51,30 @@ wait = max(0, T' - now - max(burst_seconds, cost))
 | 中 | 先检查单 UID，再从中优先级桶预留 | 本盘该级准入成功才扣低优先级桶，即使用了保底也会扣 |
 | 低 | 先检查单 UID，再从低优先级桶预留 | 不向上扣费。启用公平派发时两步之间还隔着槽位竞争 |
 
+<a name="fig-20"></a>
+
+**图 20　三种优先级如何消耗同一块盘的预算** · [图索引](README.md#按图阅读)
+
+```text
+          High                    Medium                     Low
+            |                        |                        |
+            |                     UID cap                  UID cap
+            |                        |                        |
+            |                        |                   prepare I/O
+            |                        |                        |
+            |                        |                 fair queue slot
+            |                        |                        |
+            v                        v                        v
+     forceCharge(M)              reserve M                reserve L
+            |                   or M floor               or L floor
+            |                        |                        |
+            |                   if admitted                   |
+            v                        v                        v
+     forceCharge(L)           forceCharge(L)           no charge to M
+```
+
+M 和 L 分别是中、低优先级共享桶。图中假设启用了单 UID 限制、低优先级公平派发和私有保底，展示一块盘上同一方向、同一计费维度的扣费顺序。沿低优先级一列往下读，即使已经拿到派发槽位，也可能还要等 L 桶的预算。
+
 [保底](../../src/storage/service/UserQosLimiter.h#L495)按维度独立尝试。对应共享桶无法在时限内接受请求，才尝试此级别的私有桶。中、低默认各有 10 IOPS 保底，字节保底默认关闭，盘规则没有启用的维度也不会启用相应保底。因此，只测 100 IOPS 上限却保留默认保底，单个低优先级流有机会用到共享的 100 再加私有的 10。反过来，高优先级把字节桶占满时，只有 IOPS 保底也救不了一个同时需要两种额度的读请求。
 
 [单 UID 比例](../../src/storage/service/UserQosLimiter.h#L260)按每盘预算相乘，字节速率取整数，IOPS 可保留小数。[用户状态](../../src/storage/service/UserQosLimiter.h#L558)按盘和 UID 拼键，散列到 64 个分片，在每个分片访问计数到 1024 的倍数时清理读写桶都已恢复空闲的记录。若只允许 0.5 IOPS，单笔就能产生 2 秒成本。过早删除当前没在排队的 UID 会把这笔消耗一并抹去。

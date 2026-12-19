@@ -62,6 +62,25 @@
 
 [整盘进度](../../src/client/hf3fs-webui/src/chain_health.rs#L281)按字节求和。假设一块盘上有两个同步 target，分别完成 10/100 GiB 和 80/100 GiB，另有一个正常 target 已用 800 GiB。整盘显示 `(10+80+800) / (100+100+800) = 89%`，只计算两个同步任务则是 45%。把正常 target 也同时放进分子和分母，可以让完成同步的 target 继续贡献相同的总量。代价是整盘进度看起来很高时，单条链仍可能落后很多。
 
+<a name="fig-34"></a>
+
+**图 34　同一块盘的 45% 与 89% 分别算进了什么** · [图索引](README.md#按图阅读)
+
+```text
+   # = 10 GiB counted as done        . = 10 GiB remaining
+
+   syncing T1   [#.........]                       10 / 100
+   syncing T2   [########..]                       80 / 100
+                +--------------------+
+   sync only    |#.........########..|             90 / 200  = 45%
+                +--------------------+
+   serving T3   |####################|  x 4       800 / 800
+                +--------------------+
+   whole disk   (90 + 800) / (200 + 800)   =     890 / 1000 = 89%
+```
+
+每格是 10 GiB，T3 的一排要数四次。两种口径都还差 11 格，也就是 110 GiB。整盘分母里多了 800 GiB 正常数据，所以百分比看起来高得多。这里的 45% 用作手算对照，页面上的整盘值取 89%。
+
 ## 4. 为什么 SYNCING 的链会点亮 CRITICAL 的盘
 
 [Chains API](../../src/client/hf3fs-webui/src/api/chains.rs#L562)、[节点模型](../../src/client/hf3fs-webui/src/api/dto.rs#L136)与 [Disks 页面](../../src/client/hf3fs-webui/src/handlers.rs#L759)共享 `ChainHealth`。判断一条链和判断失去哪块盘后果最严重，使用的规则有差别。

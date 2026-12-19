@@ -30,6 +30,31 @@
 | t3 | R 完成传输，拿着 A 的强引用将完整字节和 Weak(A) 插回 | 表里可以短暂存在已过时条目 |
 | t4 | 新读 S 已从引擎得到 B，查表遇到 Weak(A) | 地址不匹配，在锁内摘除旧条目，记录 stale，S 继续按 B 读 |
 
+<a name="fig-21"></a>
+
+**图 21　旧值可以插回缓存，新读为何仍能识别它** · [图索引](README.md#按图阅读)
+
+```text
+      R (old read)            W (write)             S (new read)
+t0    hold Arc(A), miss
+      |
+t1    |                       invalidate(key)
+t2    |                       commit B
+      v
+t3    insert bytes(A) + Weak(A)
+                        |
+t4                      |                           hold Arc(B)
+                        |                           |
+                        +------> matches? <---------+
+                                    |
+                                    v
+                              false (stale)
+                              remove under lock
+                              read B
+```
+
+从 t3 和 t4 的两条线向中间看，`matches` 左侧是缓存中保留的弱引用，右侧是 S 从引擎拿到的当前读句柄。两次访问使用同一个缓存键，但指向不同的 Arc 分配。S 会在查表时摘掉旧条目，随后继续读取 B。
+
 [InsertLookupAndPointerCheck](../../tests/storage/service/TestHotChunkCacheCleanup.cc#L104)把这个顺序固定下来。测试先获取旧条目，再更新、失效、手动插回旧值，最后用当前读句柄查找，断言返回空、过期计数为 1、表中条目数为 0。它验证了最关键的交错，无需靠两个线程的睡眠时间碰运气。
 
 还有两种容易混淆的情况。一种是 R 在 t0 已经命中，W 随后删表。R 仍持有那份不可变的字节，可以完成先前选定的读。另一种是内容和版本都没有变化，但读取时要求更新访问时间或次数。[Rust 的 batch_get](../../src/storage/chunk_engine/src/core/engine.rs#L448)在时间戳或计数实际变化时克隆 Chunk，建立新的 Arc，并更新元数据缓存。下次比较身份可能失败。此时丢失一次缓存命中是保守选择，单看 stale 增长无法断定发生了数据覆盖。

@@ -61,6 +61,31 @@ sequenceDiagram
 
 [bind](../../src/common/net/Waiter.h#L39) 按线程成批领取 UUID，当前一批 256 个，登记到 [256 个分片中的引用表](../../src/common/net/Waiter.h#L156)。UUID 分配次序不能代表不同线程的实际发送顺序。映射里放 `Item&`，对应的协程帧必须活到所有可能访问它的完成路径退出临界阶段。
 
+<a name="fig-26"></a>
+
+**图 26　谁先取走等待项，谁负责唤醒协程** · [图索引](README.md#按图阅读)
+
+```text
+      post(response)                         timeout(uuid)
+             |                                     |
+             +------------------+------------------+
+                                v
+              find(uuid) under the shard lock
+              take Item* and erase the entry
+                                |
+              +-----------------+-----------------+
+              v                                   v
+       post wins                           timeout wins
+       save buf + packet                   set kTimeout
+       release permit if held              release permit if held
+       baton.post()                        baton.post()
+              |                                   |
+              v                                   v
+       timer: UUID absent                  reply: UUID absent
+```
+
+两列表示回复和定时器各自获胜的情形。`find` 返回前已在分片锁内摘除映射，另一方即使赶在赢家调用 `baton.post()` 之前到达，也已经取不到 `Item`。这次唤醒只涉及等待协程，远端缓冲区能否复用还要看下一节。
+
 - 回复先到时，[post](../../src/common/net/Waiter.h#L81) 经 [find](../../src/common/net/Waiter.h#L139) 在对应锁内取地址并删除映射，转入缓冲区与包视图、释放传输许可，最后唤醒协程。`find` 在这里有删除副作用。要保留 `buf`，因为 `payload` 仍是引用接收内存的 `string_view`。
 - 定时器先到时，[timeout](../../src/common/net/Waiter.h#L117) 用同样的取走动作，把错误写入等待项。晚到的响应查不到 UUID，不能再完成第二次。计时任务可以留在堆里直至到期，[Timer 线程](../../src/common/net/Waiter.cc#L62) 批量收集并检查登记表，堆里任务数不能直接当作在途 RPC 数。
 - 连接出错时，[清理同一连接上的等待者](../../src/common/net/Waiter.h#L120) 也可以产生 `kTimeout`。多个请求同一时刻超时，先对齐出错的 Transport 和 [清理调用](../../src/common/net/Transport.cc#L613)，逐个核对它们实际经过了多长时间。

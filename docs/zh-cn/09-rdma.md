@@ -88,6 +88,29 @@ sequenceDiagram
 | 普通写，非内联 | client → storage | 客户端 [暴露源描述符](../../src/client/storage/StorageClientImpl.cc#L2062)，服务端可 [批量 RDMA Read](../../src/storage/service/StorageOperator.cc#L1530) |
 | 内联读写 | 随 RPC 方向 | 走序列化载荷或响应分配区，省掉独立数据传输，增加消息字节和复制开销 |
 
+<a name="fig-09"></a>
+
+**图 09　同一方向的数据可以由不同端发起传输** · [图索引](README.md#按图阅读)
+
+```text
+ file read / classic                   file read / Pull
+ Client                Storage         Client                Storage
+   |--- target desc ------>|             |<--- source segments --|
+   |                       |             |                       |
+   |<------ RDMA Write ----|             |------ RDMA Read ----->|
+   |<======== bytes =======|             |<======== bytes =======|
+   |                       |             |                       |
+
+ file write / non-inline               inline
+ Client                Storage         Client                Storage
+   |--- source desc ------>|             |--- write RPC + data ->|
+   |                       |             |                       |
+   |<------ RDMA Read -----|             |<-- read reply + data -|
+   |========= bytes ======>|             |                       |
+```
+
+标着 `RDMA Read` 或 `RDMA Write` 的细箭头从发起端指向对端，粗箭头标出同一次操作的数据方向。看上排两图，字节都流向客户端，发起端却正好对调。右下角分别画出两种内联载荷，读和写是独立请求。
+
 [默认 FUSE 模板](../../configs/hf3fs_fuse_main.toml#L488) 的 `enable_batch_read_rdma_pull=false`。启用时 [sendReadBatch](../../src/client/storage/StorageClientImpl.cc#L1764) 为非内联且长度非零的读申请 ticket，清空旧式远端描述符，防止同一目标同时经两种方式写入。响应完成时校验摘要，未完成的 ticket 在离开前被取消和回收。
 
 超时可能发生在两处。若还没发出 RDMA 操作，取到许可后再次检查取消状态可阻止迟到的写入。若已经发出，[cancelAndTakeOwned](../../src/common/net/RDMAPull.cc#L564) 等待该状态清除，超过回收期限时可使连接失效并迫使 QP 进入错误状态，仍须等在途操作完成后交还缓冲区。业务 timeout 因而不等同于调用实际返回时间。测试分别覆盖 [已完成后应用超时](../../tests/common/net/TestRDMAPull.cc#L329) 和 [提交前超时](../../tests/common/net/TestRDMAPull.cc#L361)。

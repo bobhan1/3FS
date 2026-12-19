@@ -50,6 +50,28 @@
 
 以 `max_num_writers = 1` 为例，A 已借走唯一 writer，B 等待追加，F 在后面等轮转，C 再来追加。[wakeWaiters](../../src/analytics/StructuredTraceLog.h#L298) 先在锁内将 writer 或创建名额交给队首，再通知。A 不能通过立即再次申请插队。B 归还后 F 取走旧 writer，重建时保留原来的名额，直到新文件创建成功或释放名额。若创建失败，[失败处理](../../src/analytics/StructuredTraceLog.h#L352) 回收预留数、禁用写入、唤醒等待者。若 writer 编码出错，[归还路径](../../src/analytics/StructuredTraceLog.h#L332) 会先关闭坏 writer，避免重新启用时继续复用。
 
+<a name="fig-28"></a>
+
+**图 28　只有一个 writer 时，轮转会挡住谁** · [图索引](README.md#按图阅读)
+
+```text
+              A                B                F                C
+           append           append           rotate           append
+              |                |                |                |
+              |   owns         : waiting        : waiting        : waiting
+              +--------------->|                :                :
+                               |   owns         :                :
+                               +--------------->|                :
+                                                | close old      :
+                                                | open new       :
+                                                +--------------->|
+                                                                 | owns
+                                                                 v
+                                                                pool
+```
+
+每个横箭头表示移交 writer 或其名额，点线表示等待。F 拿到旧 writer 时，B 已经归还 writer，C 仍然无法使用这个名额。即使轮转异步执行，C 所在的业务线程也会等到有可用 writer。这里假设轮转成功且没有关闭日志。
+
 | 场景 | 触发线程 | 完成条件 |
 | --- | --- | --- |
 | 普通 append | 业务线程、GC 线程或最后释放引用的线程 | 本行编码与归还完成，可能等待 writer |

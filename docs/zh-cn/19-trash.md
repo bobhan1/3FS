@@ -95,6 +95,34 @@ cat "$work/restored/manifest"
 
 预期是目录 inode 保持不变，内容仍为 `step 42`。[mv](../../hf3fs_utils/cli.py#L56) 看到已存在的目标目录会再拼接源文件名，已存在的普通文件会被拒绝。底层 [FileSystem.rename](../../hf3fs_utils/fs.py#L128) 还会检查最终目标不存在、设备号及源类型。这里明确拒绝符号链接作为源。因此上面实验只覆盖普通目录，不能从“移动到站内支持链接”推导出“同一条 Python 恢复命令也支持链接”。恢复到原位置前先确认没有新任务占用该名字，优先恢复到独立路径核对。
 
+<a name="fig-19"></a>
+
+**图 19　回收站路径还能否用来恢复目录** · [图索引](README.md#按图阅读)
+
+```text
+       restore                              cleaner
+          |                                    |
+   rename B/ckpt out                    now > end of B
+          |                                    |
+          +----------- first commit -----------+
+          |                                    |
+          v                                    v
+   rename succeeds                    remove B recursively
+   ckpt now outside B                 B.nlink = 0
+          |                                    |
+          v                                    v
+   GC of B excludes ckpt              restore -> kNotFound
+                                      GC walks the subtree
+                                               |
+                                               v
+                                      unlink regular file
+                                          /           \
+                                   nlink > 0       nlink = 0
+                                   keep inode     try reclaim
+```
+
+左、右两列是两种可能的提交顺序。B 是时间桶，`ckpt` 是桶内待恢复的目录。右下方的 `nlink` 取自子树里某个普通文件，其他路径仍可能引用它。即使链接数归零，写会话也可能让回收推迟。
+
 **恢复恰好遇到过期清理会怎样？** 设待恢复目录直接挂在桶 B 下。恢复要读 B 的状态并将名字移出。若移出先提交，后续清理 B 时已没有这个名字。若清理先把 B 的最后一个名字删除，[RenameOp::checkPermission](../../src/meta/store/ops/Rename.cc#L149) 对已删除的直接父目录会返回找不到。并发读写冲突还可能触发重新解析。能列出来的旧路径没有预留恢复权，越接近桶结束时刻越不能依赖一次先前的列表。
 
 ## 5. 清理服务做完了什么

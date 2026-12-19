@@ -47,6 +47,23 @@ sequenceDiagram
 
 ## 3. 读任意副本时，区分论文描述和这版代码
 
+<a name="fig-04"></a>
+
+**图 04　链尾已提交时，另两个副本处在哪一步** · [图索引](README.md#按图阅读)
+
+```text
+ event       start     P(A)     P(B)     P(C)     C(C)     C(B)     C(A)
+               |        |        |        |        |        |        |
+ A           41/41    42/41    42/41    42/41    42/41    42/41    42/42
+ B           41/41    41/41    42/41    42/41    42/41    42/42    42/42
+ C           41/41    41/41    41/41    42/41    42/42    42/42    42/42
+                                                   ^                 |
+                                             tail commits            v
+                                                               client reply
+```
+
+从左到右读，`P` 和 `C` 分别表示对应节点完成 Persist 和 Commit，每格是 `updateVer/commitVer`。在链尾刚提交的 `C(C)` 这一列，C 的已提交版本是 42，而 A、B 的仍是 41。这里画的是各节点的本地状态，能否从某个副本读到它还要看下面的读路径。
+
 [随仓论文第 7 页](../3fs_paper.pdf#page=7)解释了读带宽如何受益于每个副本都能服务读。它还描述了有 pending 时请客户端短暂重试，以及允许放宽一致性的应用显式读 pending。沿 `1ef19c8` 的普通 `batchRead` 路径检查，可以看到以下细节。
 
 - [StorageOperator::batchRead](../../src/storage/service/StorageOperator.cc#L605) 取一份路由快照，默认校验链版本和目标的 `upToDate()`，再按目标分组准备元数据。代码将 `readUncommitted` 设成 `bypassDiskIO && bypassRdmaXmit`。客户端虽然能[设置 ALLOW_READ_UNCOMMITTED](../../src/client/storage/StorageClientImpl.cc#L1671)，这里计算布尔值时没有使用它。双旁路还会[跳过实际磁盘读取](../../src/storage/service/StorageOperator.cc#L841)，不适合验证用户能否读出 pending 字节。

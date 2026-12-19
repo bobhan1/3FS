@@ -48,6 +48,32 @@
 3. [commitDataPhase](../../src/client/blobdir/Write.cc#L370) 将块 0 补到 1 MiB，未写部分填零。若借来的缓冲只有 256 KiB，就分 4 次写完后单独提交索引。整个过程只借一个注册缓冲。空对象则完全跳过数据阶段。
 4. [commitImpl](../../src/client/blobdir/Write.cc#L326) 执行最终检查，然后尝试索引提交。成功后先释放暂存缓冲，才等待旧代清理。这里能直接解释为何发布端延迟可能高于新索引开始可读所需的时间。
 
+<a name="fig-23"></a>
+
+**图 23　三块数据怎样随一次索引提交换代** · [图索引](README.md#按图阅读)
+
+```text
+New generation X                                 Logical size
+  D0  [ 64 KiB data  | 960 KiB zeros ]               1024 KiB
+  D1  [ 1024 KiB zeros, onlyExtendChunk ]            1024 KiB
+  D2  [  4 KiB zeros |   8 KiB data  ]                 12 KiB
+                                                     --------
+                                                     2060 KiB
+
+D2 write --> D1 extend --> D0 flush (4 x 256 KiB)
+                                 |
+                                 v
+                           preIndexCheck
+                                 |
+                                 v
+[name -> A] ------------> index CAS succeeds ----------> [name -> X]
+                                 |
+                                 v
+                       release staging buffer --> clean up A
+```
+
+这里假设旧代 A 仍在，暂存缓冲为 256 KiB，且本次替换成功。上半图按文件偏移排列，下半图按实际写出顺序排列。新代 X 的空洞读成零，即使 A 在相同位置曾写过数据，也不会把它拼进 X。
+
 本例只交给客户端 72 KiB，却建立了覆盖 2060 KiB 逻辑范围的 3 块数据。极端稀疏写在末尾落一个字节，仍可能产生数万个扩展操作。这个推导描述元数据和逻辑长度，无法仅凭它推算物理落盘字节。
 
 若调用者已经持有整份注册缓冲，可对全新 session 使用 [commitWhole](../../src/client/blobdir/Write.cc#L291)。同链且允许合批时直接借用调用者内存的子区间，否则把块 0 和其他块一起写。还有一个容易忽略的取舍，[combinedCommitEligible](../../src/client/blobdir/BlobDirectory.cc#L141) 在 Blob 后端开启直接 EC 写并达到相应整块门槛时会放弃合批。原因在于内联索引必须走原始 CR 客户端，强迫数据跟它合批会跳过直接 EC 写。即使后续动态检查使数据回退到 CR，前面的合批机会也已经错过。详见[第 05 章](05-erasure-coding.md)。

@@ -52,6 +52,26 @@
 
 把 B 的 [ctx.wait](../../src/client/storage/StorageClientTxn.h#L108) 换成直接等待信号量，第一轮就可能出现循环等待。收集器在等 B 的事件，B 在等 A 发信号，A 在等收集器派发读。另一个容易忽略的细节是 Resumed 本身就能进入可运行集合，实际 I/O 可能稍后才入队，因此轮次和用户代码行号没有固定对应关系。状态属于整个上下文，多个子协程可以各交一笔读，同时分别调用 `ctx.wait` 则会竞争同一次 Runnable → Suspended 转换。
 
+<a name="fig-16"></a>
+
+**图 16　漏报一次等待，三个参与者如何互相卡住** · [图索引](README.md#按图阅读)
+
+```text
+  Direct wait                         ctx.wait
+
+  +-------- A <--------+              B -- Blocked --> collector
+  |                    |                                   |
+  | waits for          | waits for                         | dispatch reads
+  | dispatch           | A's signal                        v
+  v                    |              A <-- completions ---+
+  collector            B              |
+  |                    ^              | finish write, signal
+  | waits for B event  |              v
+  +--------------------+              B -- Resumed --> collector
+```
+
+左图沿箭头读作“等待谁”，右图沿箭头读作“通知谁”。关键差异在 B 还没拿到信号时就能发出 `Blocked`。收集器知道这一轮无需等 B 交 I/O，A 才有机会继续。已退出的 C 省略。
+
 [派发阶段](../../src/client/storage/StorageClientTxn.cc#L511) 按目标选择模式分读组，普通读与多块读各走自己的调用，更新集中派发。各组通过当前执行器并发运行，等所有组都完成后才[逐个通知提交者](../../src/client/storage/StorageClientTxn.cc#L357)。这能合并不同控制流的请求，也会放大慢组的影响。假设读组 1 ms 完成，写组 9 ms 完成，同轮的读提交者也要等到约 9 ms 才能继续。
 
 ## 三种省开销的办法分别省在哪里

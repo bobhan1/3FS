@@ -74,6 +74,27 @@
 | 同步未完 | ONLINE | B 保持 SYNCING，后续候选可处于 WAITING |
 | B 追平 | UPTODATE | B 由 SYNCING 晋升，顺序可为 A、C、B |
 
+<a name="fig-08"></a>
+
+**图 08　切链期间的读候选与写转发** · [图索引](README.md#按图阅读)
+
+```text
+                 write forwarding                read candidates
+
+steady           [A] ---> [B] ---> [C]            A, B, C
+  |
+  v
+B offline        [A] ---> [C]      B:OFFLINE      A, C
+  |
+  v
+B online         [A] ---> [C] ...> B:SYNCING      A, C
+  |
+  v
+B up to date     [A] ---> [C] ---> [B]            A, C, B
+```
+
+方括号标出 `SERVING` 成员。B 刚上线时，客户端[只从服务成员中选读目标](../../src/client/storage/StorageClientImpl.cc#L157)，C 却已把 B [设为同步后继](../../src/storage/service/TargetMap.cc#L414)。虚线表示 C 还会向 B [转发前台更新](../../src/storage/service/ReliableForwarding.cc#L269)，局部覆盖时可能需要发送完整块。
+
 若原有 SERVING 全部失联，代码保留第一个为 LASTSRV。此时另一台机器先 ONLINE 并不足以证明内容最新。该分支宁可等待原先的恢复依据，自动转换与管理操作 `rotateLastSrv` 必须分开分析。可对照 [三副本恢复测试](../../tests/mgmtd/TestUpdateChain.cc#L504) 和 [状态机测试](../../tests/mgmtd/TestUpdateChain.cc#L1175)。
 
 ## 6. 恢复时间要分段计

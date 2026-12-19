@@ -48,6 +48,26 @@
 4. [Storage 注册监听器](../../src/storage/service/Components.cc#L121)。有 NewCoreService 时通过弱引用调用 [updateConfig](../../src/core/new_service/NewCoreService.cc#L9)，对象已销毁则返回失败，另一条入口走 [ApplicationBase](../../src/common/app/ApplicationBase.cc#L135)。两者都检查是否允许下发，成功后调用应用更新钩子。
 5. 配置对象改变以后，管理端要等后续上报才能看到节点携带的新版本和状态。`hbVersion`、`configVersion`、`routingInfoVersion` 含义不同，一次心跳成功不要求三者同时增加。
 
+<a name="fig-29"></a>
+
+**图 29　收到 v12、应用 v12 和上报 v12 是三件事** · [图索引](README.md#按图阅读)
+
+```text
+   Storage (v10)                                 mgmtd (v12)
+        |                                             |
+        |---------- heartbeat: config v10 ----------->|
+        |<--------- latest config: v12 ---------------|
+        |                                             |
+        +-- hbVersion advances                        |
+        |                                             |
+        +-- listener OK ----> v12 -- next HB: v12 --->|
+        |                                             |
+        +-- listener fails -> v10 -- next HB: v10 --->|
+        |<--------- latest config: v12 ---------------|  retry
+```
+
+从 `hbVersion` 下方选一条分支看，两个 `next HB` 互斥。图中假设服务器仍停在 v12，Storage 已注册监听器。应用失败时下次还可再拿 v12。若进程根本没有监听器，客户端可能丢弃内容却推进版本，还要回读实际字段。
+
 对 MGMTD 类型还有特殊路径。[发布者自身](../../src/mgmtd/ops/SetConfigOperation.cc#L39) 在更新内存快照时可直接调用 updater，失败时新的持久化模板与自身运行版本也可能暂时不同。
 
 ## 5. 源码中的 atomicallyUpdate 保证到哪一步
