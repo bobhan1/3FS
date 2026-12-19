@@ -1,6 +1,6 @@
 # 09 一次批量读经过多少队列
 
-[返回导读](README.md) · [文件 I/O](03-file-io.md) · [Chunk Engine](07-chunk-engine.md) · [性能实验](10-performance.md)
+[返回导读](README.md) · [文件 I/O](03-file-io.md) · [Chunk Engine](07-chunk-engine.md) · [性能实验](10-performance.md) · [异步 RPC](26-rpc.md) · [共享限速](27-rdma-admission.md)
 
 先把一次应用读取拆成四种计量单位。一次用户调用可以生成多个逻辑操作，一个 RPC 可以装多个操作，服务端可以把一次 RPC 拆成多个 AIO job，一个 job 又可能对应多个物理段。若只看 RPC QPS，合批后 QPS 下降既可能意味着负载减少，也可能意味着每次传输更大。以下跟踪普通 `batchRead`，EC 和 KVCache 还会在上层组织额外请求。
 

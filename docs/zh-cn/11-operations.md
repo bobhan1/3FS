@@ -1,6 +1,6 @@
 # 11 从单机验证到线上排障，先确认观测的对象
 
-[返回导读](README.md) · [路由状态机](08-placement.md) · [性能实验](10-performance.md) · [故障测试](15-fault-testing.md)
+[返回导读](README.md) · [路由状态机](08-placement.md) · [性能实验](10-performance.md) · [故障测试](15-fault-testing.md) · [实际配置](29-configuration.md) · [WebUI](34-webui.md)
 
 本章把环境、读写结果、路由和指标连起来。命令依赖各自的前置条件。这里没有启动服务、修改系统配置或接入实际 ClickHouse，以下是据当前源码和部署文件整理的验证流程。
 
