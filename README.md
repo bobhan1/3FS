@@ -27,6 +27,7 @@ The Fire-Flyer File System (3FS) is a high-performance distributed file system d
 ## Documentation
 
 * [3FS Paper (PDF)](docs/3fs_paper.pdf)
+* [3FS vnext 中文源码导读](docs/zh-cn/README.md)
 * [Native Filesystem Client](src/client/fs/README.md)
 * [Python USRBIO and FUSE I/O Bindings](src/lib/py/README.md)
 * [KVCache Client SDK](src/client/kvcache/lib/README.md)
