@@ -121,6 +121,61 @@ sequenceDiagram
 
 服务端先看 `storage.read.queue_latency`，再比 [准备、入队、等待 AIO、等设备信号量和 post](../../src/storage/service/StorageOperator.cc#L51)。`storage.batch_read_in_queue.latency` 由工作线程取出时记录，和协程等待整批的 `storage.wait_aio` 有重叠。`storage.wait_aio_and_post` 又包住多段。分位数属于不同样本，不能把各段 P99 相加或相减来还原慢请求。定位时用同一请求的时间线，分布用来决定先追哪一段。
 
+<a name="flow-09"></a>
+
+### 同一个请求为什么有三种字节数
+
+把客户端和存储端放到一张图上。沿用[混合批测试](../../tests/storage/service/TestHotChunkCache.cc#L275)的第一组输入，打开热块缓存，预热其中一块，关闭 Pull。四项各读 2 KiB。为什么申请了 8 KiB，读操作合计成功 4 KiB，而 RDMA Write 只搬了 3 KiB？先沿细箭头找请求和回包，再沿粗箭头找数据。图中限流和反向申请是可选分支。
+
+**全景图 09　四项读如何经过两台机器、两个执行池和两条返回路径** · [放大查看](figures/09.svg) · [全景索引](README.md#跨组件图解)
+
+```text
+┌──── 客户端进程  StorageClient ────┐                 ┌─────────── 存储进程  StorageService ───────────┐
+│ ① batchMultiRead                  │                 │                                                │
+│    ▼ 选点、组批、展开四个 ReadIO  │                 │    H、I、E 的热块，长度 64 KiB + 987 B         │
+│    每项请求 2 KiB，同一 requestId │                 │    C 的冷块，长度 16 KiB                       │
+│    ▼ 单节点许可 → 全局许可        │                 │                                                │
+│    buildReadRequest               ├─ BatchReadReq ─►┤ ② Processor 分派 → batchRead                   │
+│    H、C、E 附注册区描述符         │                 │    ▼ 校验链版本、target 状态和缓冲区大小       │
+│    I 不附描述符，走内联响应       │                 │    按 target 查元数据，截到块尾                │
+│                                   │                 │    ▼ HotChunkCache 逐项查找                    │
+│    注册区共 6 KiB，初值 0xA5      │                 │    ┌─────────┬─────────┬──────────┬────────┐   │
+│    ┌────────┬────────┬────────┐   │                 │    │ H 热尾  │ C 冷块  │ I 热尾   │ E 块尾 │   │
+│    │ H 2 KiB│ C 2 KiB│ E 2 KiB│   │                 │    │ 1 KiB   │ 2 KiB   │ 1 KiB    │ 0 B    │   │
+│    └────────┴────────┴────────┘   │                 │    └─────────┴─────────┴──────────┴────────┘   │
+│                                   │                 │    ▼ 若限流，网卡看 H+C，磁盘只看 C            │
+│    等待 RPC 时保持目的区有效      │                 │    先分配缓冲区，再取可选的磁盘调度许可        │
+│                                   │                 │    ▼                                           │
+│    ┌─ 若改走 Pull ─────────────┐  │                 │ ③ 有界队列收下 C，AioRead 工作线程取走         │
+│    │ 准备 ticket，清空旧描述符 │  │                 │    ┌──────────────────┬────────────────────┐   │
+│    │ 由客户端发起 RDMA Read    │  │                 │    │ 读池处理命中     │ C 的物理段交给     │   │
+│    │ 退出前回收未完成的票据    │  │                 │    │ H、I、E          │ io_uring           │   │
+│    └───────────────────────────┘  │                 │    │ setCachedResult  │ 提交、回收、校验   │   │
+│                                   │                 │    └─────────┬────────┴─────────┬──────────┘   │
+│                                   │                 │              └─────────┬────────┘              │
+│                                   │                 │                        ▼                       │
+│                                   │                 │    batch.complete() 等齐四项，释放调度许可     │
+│                                   │                 │    检查读错误，组装内联结果和 RDMA 源段        │
+│                                   │                 │                                                │
+│    按原调用 UUID 查等待项         ├◄─── 可选申请 ───┤ ④ applyTransmission，反向请求接收许可          │
+│                                   │                 │    等网卡设备信号量 → 检查请求是否过期         │
+│    成功时写入 H 前半和 C 全部     ├◄════ 3 KiB ═════┤    writeBatch.post() 发起 RDMA Write           │
+│    E、H 后半仍为 0xA5             │                 │    ├─ 失败 → 四项 lengthInfo 均置错            │
+│                                   │                 │    └─ 成功 → 保留各自的长度                    │
+│ ⑤ 成功时收到结果与 I 的 1 KiB     ├◄─ BatchReadRsp ─┤    返回结果数组，成功时 I 在 allocatedBuf      │
+│    逐项检查长度与校验值           │                 │                                                │
+│    done.post() 唤醒参与者         │                 │                                                │
+└───────────────────────────────────┘                 └────────────────────────────────────────────────┘
+```
+
+**① 同一批里的去向可以不同。** 测试把四项放入一个 `MultiReadIO`。[选点组批](../../src/client/storage/StorageClientImpl.cc#L3611)后，[展开操作](../../src/client/storage/StorageClientImpl.cc#L1664)，发送者先等单节点许可，再等全局许可。[装包时](../../src/client/storage/StorageClientImpl.cc#L516)给每项填同一请求号。这里小包内联阈值为零，但 I 没有注册缓冲区，仍然走内联。左侧三个格子是客户端在同一个注册区中留出的目的范围。
+
+**② 先算有效长度，再看谁要用盘。** H 和 I 从 `64 KiB − 37 B` 开始，热块还剩 `37 + 987 = 1024 B`。E 恰从块尾开始，[有效长度](../../src/storage/aio/BatchReadJob.cc#L78)为零。C 从冷块偏移 83 开始，可以读满。于是[网卡限流](../../src/storage/service/StorageOperator.cc#L744)只需考虑 H 和 C 的 3072 B。磁盘只需要处理 C，但[计费](../../src/storage/service/StorageOperator.cc#L427)取对齐后各物理段的长度和段数，不能拿 2048 B 直接代入。
+
+**③ 命中和未命中在何处汇合？** 本例命中项的对齐字节之和未超过[读池上限](../../src/storage/service/StorageOperator.cc#L49)。[读协程](../../src/storage/service/StorageOperator.cc#L852)先把 C 入队，再处理命中项。H 的有效字节[复制进服务端 RDMA 缓冲](../../src/storage/aio/BatchReadJob.cc#L371)，即使先完成，仍要等 C 取完最后一段，[整批计数到齐](../../src/storage/aio/BatchReadJob.cc#L441)才唤醒等待者。因而 H 的慢响应也可能源于 C 的盘排队。
+
+**④ 和 ⑤ 分开验证回写与回包。** [组装传输](../../src/storage/aio/BatchReadJob.cc#L411)时，I 的 1024 B 已放入响应。若启用了[反向申请](../../src/common/serde/CallContext.cc#L17)，申请失败只记指标，后面还会等设备许可并检查期限。成功回写后，对照[测试断言](../../tests/storage/service/TestHotChunkCache.cc#L341)检查 H 后半和 E 是否保持初值，再核对 I 与 H 的内容和校验值。反过来，若在这组输入上注入 [post 失败](../../src/storage/service/StorageOperator.cc#L1064)，循环会改写**全部四项**的结果，连 I 和 E 也受影响。仅凭 I 的响应缓冲里已有数据就交给上层，会漏掉整批的传输错误。
+
 ## 6. 为什么一次 RDMA 失败会产生不同的错误码
 
 假设同批三个读任务都完成了磁盘读取，服务端把结果写回客户端时，`writeBatch.post()` 失败。服务端先用这一次失败给两项延迟指标标记错误码，再把错误逐个填回 [每个任务的 lengthInfo](../../src/storage/service/StorageOperator.cc#L1068)。[PR #490](https://github.com/deepseek-ai/3FS/pull/490) 只改了循环里的一行。

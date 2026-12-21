@@ -143,6 +143,66 @@ C  cursor              8--->7-->6--->5
 
 目标端[禁止把截断或扩展原样作为同步更新](../../src/storage/service/StorageOperator.cc#L1344)。[UpdateJob](../../src/storage/update/UpdateJob.h#L76) 和 [C++ 桥接](../../src/storage/store/ChunkEngine.cc#L408)把同步提交链版本交给引擎。Rust 要求[同步起点为零](../../src/storage/chunk_engine/src/core/engine.rs#L645)，[先检查链版本不能落后于已有元数据，再采用传入块版本](../../src/storage/chunk_engine/src/core/engine.rs#L712)。普通转发要求相邻更新版本的分支不适用于此处，否则一个缺了多个历史版本的目标无法直接补到当前镜像。
 
+<a name="flow-22"></a>
+
+### 两次整块转发都成功，为什么只有一次业务写
+
+B 掉盘后，A、C 继续提供服务。B 重回链尾，缺少 64 KiB 的块 X，A、C 上的 X 已提交到版本 41。假设启用分页同步，恰在 C 列出差异之后，客户端从偏移 32 KiB 覆盖 4 KiB。假设同步期间路由稳定、没有其他写入与重试。图中间两列在同一台机器上，共用 C 的块锁。版本号指块版本。
+
+**全景图 22　前台 4 KiB 覆盖与后台补写如何在源端交错** · [放大查看](figures/22.svg) · [全景索引](README.md#跨组件图解)
+
+```text
+                                ┌─────────── 同一台 Storage C ────────────┐
+  客户端          链头 A              前台 update           ResyncWorker            目标 B        mgmtd
+     │               │                     │                      │                    │            │
+     ├◄──────────── ① 路由快照      SERVING [A, C]     SYNCING [B]      普通读只选 A、C ────────────┤
+     │               │                     │                      ├──── syncScan ─────►┤            │
+     │               │                     │                      ├◄───── 缺少 X ──────┤            │
+     │               │                     │               记下 (X, WRITE)             │            │
+     │               │                     │                      │                    │            │
+     ├─ ② 写 4 KiB ─►┤                     │                      │                    │            │
+     │          Persist v42                │                      │                    │            │
+     │               ├──── 转发 4 KiB ────►┤                      │                    │            │
+     │               │                  锁住 X               forwardOnce               │            │
+     │               │                Persist v42            等同一把锁                │            │
+     │               │               needsSyncRead                ┆                    │            │
+     │               │              读出完整的新 X                ┆                    │            │
+     │               │                     ├───── ③ WRITE v42，offset=0，64 KiB ──────►┤            │
+     │               │                     │                      │                提交 v42         │
+     │               │                     ├◄────────────── 版本与校验值 ──────────────┤            │
+     │               │                Commit v42                  │                    │            │
+     │               │                  释放 X                    │                    │            │
+     │               ├◄─────── 确认 ───────┤                   取得 X                  │            │
+     │          Commit v42                 │                      │                    │            │
+     ├◄──── 成功 ────┤                     │                      │                    │            │
+     │               │                     │                      │                    │            │
+     │               │                     │               ④ queryChunk(X)             │            │
+     │               │                     │             整块重读，得到 v42            │            │
+     │               │                     │                      ├─── 64 KiB v42 ────►┤            │
+     │               │                     │                      ├◄────── 确认 ───────┤            │
+     │               │                     │              释放 X，继续扫描             │            │
+     │               │                     │             全部成功，重查路由            │            │
+     │               │                     │                      ├─── ⑤ syncDone ────►┤            │
+     │               │                     │                      │                UPTODATE         │
+     │               │                     │                      ├◄────── 确认 ───────┤            │
+     │               │                     │                      │                    ├── 心跳 ───►┤
+     │               │                     │                      │                    │        B 转服务
+     ├◄──────────────── 客户端刷新到新路由    SERVING [A, C, B]    B 进入普通读候选 ────────────────┤
+     │               │                     │                      │                    │            │
+        ③ 这次完整写入 B 的镜像     X[0, 64 KiB)
+             ┌───────────────────────────┬─────────┬─────────────────────────┐
+             │       旧前缀 32 KiB       │新 4 KiB │      旧后缀 28 KiB      │
+             └───────────────────────────┴─────────┴─────────────────────────┘
+```
+
+**① 有资格接收写，还没有资格分担读。** C 的 [TargetMap](../../src/storage/service/TargetMap.cc#L414) 把 B 登记为后继，并把本链加入同步列表。客户端挑选[普通读副本](../../src/client/storage/StorageClientImpl.cc#L157)时，在 B 处停止。C 的后台从 B 取得覆盖 X 的页，与本地结果归并，只把 [(X, WRITE)](../../src/storage/sync/ResyncWorker.cc#L408) 排进计划。此时没有为版本 41 保留数据副本。
+
+**② 和 ③ 前台先拿锁。** C 在[锁内](../../src/storage/service/StorageOperator.cc#L1396)准备 42，完成 [Persist](../../src/storage/service/StorageOperator.cc#L1868) 后把磁盘调度许可交还，仍持有 X 的锁。若沿用 A 发来的 4 KiB 补丁，B 就缺了图底的前缀和后缀。C 从[本次写准备好的对象](../../src/storage/service/ReliableForwarding.cc#L337)读出完整 64 KiB，向 B [从零偏移重写](../../src/storage/service/ReliableForwarding.cc#L390)。B 提交后，C 核对版本和校验值再提交，最后轮到 A。客户端成功时，X 已经到达 B，其他块仍可能缺失。
+
+**④ 旧计划仍可以再写一次。** [forwardOnce](../../src/storage/sync/ResyncWorker.cc#L833) 拿到锁后只重查 C 的 X。它没有再向 B 扫一次页，也没有再次调用 `compareSyncChunks`。X 仍存在，后台就按当前内容再发一份版本 42 的完整镜像。B 的[同步写分支](../../src/storage/chunk_engine/src/core/engine.rs#L720)按传入版本更新，因此同一版本出现两次并不意外。若换成后台先拿锁，则先发 41，再由前台送达 42。两种顺序都能让 B 得到相同后缀，关键在于每次读出和转发都受同一把锁保护。后台取得锁与 A 回包谁先发生，不影响这一结论。
+
+**⑤ 用两类证据验算。** 两次成功的 C 到 B 转发都进入 [`storage.forward.syncing_bytes`](../../src/storage/service/ReliableForwarding.cc#L471)，本例合计 128 KiB，相当于用户修改量的 32 倍。这个值只计算该跳成功转发的长度，不含 A 到 C、协议头或设备内部写放大。它也不能证明 B 已恢复服务。还要确认 C [处理完整个范围并重新核对后继](../../src/storage/sync/ResyncWorker.cc#L449)，B 收到 `syncDone` 后本地转为 `UPTODATE`，再由 [mgmtd](../../src/mgmtd/service/updateChain.cc#L56) 根据心跳提升公开状态。
+
 ## 7. 控制并行度与失败时保留的资源
 
 分页方式把阶段串在一起。先取一页远端范围，再取一个本地子页，归并后[分批并发转发并等待汇合](../../src/storage/sync/ResyncWorker.cc#L318)，全部成功才读下一子页。某笔失败时，同批其他协程可能已经完成，先前修好的页也不会因为本轮退出而回滚。下一轮从 Start 重新扫描，依据新状态判断哪些工作仍有必要。

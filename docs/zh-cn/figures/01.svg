@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1276" width="1120" height="1276" role="img" aria-labelledby="title">
+<title id="title">3FS · 01 · 文件身份、链路由与三份数据怎样连起来</title>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<rect width="100%" height="76" fill="#122f46"/>
+<g font-family="system-ui, sans-serif" font-weight="bold">
+<text x="40" y="47" font-size="21" fill="#70e4ce">3FS / 01</text>
+<text x="172" y="47" font-size="23" fill="white">文件身份、链路由与三份数据怎样连起来</text>
+</g>
+<g fill="#142e42" font-family="Consolas, monospace" font-size="17">
+<text x="380" y="118" textLength="120" lengthAdjust="spacingAndGlyphs">FoundationDB</text>
+<text x="530" y="118" textLength="200" lengthAdjust="spacingAndGlyphs">跨进程共享的持久状态</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M175 112h5M175 112v14M180 112h190M740 112h200M945 112h-5M945 112v14"/>
+<text x="200" y="146" textLength="60" lengthAdjust="spacingAndGlyphs">目录项</text>
+<text x="270" y="146" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="290" y="146" textLength="50" lengthAdjust="spacingAndGlyphs">inode</text>
+<text x="350" y="146" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="370" y="146" textLength="60" lengthAdjust="spacingAndGlyphs">写会话</text>
+<text x="710" y="146" textLength="40" lengthAdjust="spacingAndGlyphs">租约</text>
+<text x="760" y="146" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="780" y="146" textLength="40" lengthAdjust="spacingAndGlyphs">链表</text>
+<text x="830" y="146" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="850" y="146" textLength="60" lengthAdjust="spacingAndGlyphs">链成员</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M175 140v-14M175 140v14M945 140v-14M945 140v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M175 168v-14M175 168h5M180 168h30M215 168h-5M215 168h5M215 168v14M220 168h640M865 168h-5M865 168h5M865 168v14M870 168h70M945 168v-14M945 168h-5"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M215 196v-14M215 196v14M865 196v-14M865 196v14"/>
+<text x="360" y="230" textLength="360" lengthAdjust="spacingAndGlyphs">训练机和评测机各自运行一套挂载客户端</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M215 224v-14M215 224v14M865 224v-14M865 224v14"/>
+<text x="110" y="258" textLength="40" lengthAdjust="spacingAndGlyphs">Meta</text>
+<text x="160" y="258" textLength="40" lengthAdjust="spacingAndGlyphs">服务</text>
+<text x="470" y="258" textLength="180" lengthAdjust="spacingAndGlyphs">应用与本机挂载进程</text>
+<text x="900" y="258" textLength="50" lengthAdjust="spacingAndGlyphs">mgmtd</text>
+<text x="960" y="258" textLength="60" lengthAdjust="spacingAndGlyphs">主节点</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 252h5M45 252v14M50 252h50M215 252h-5M215 252h5M215 252v-14M220 252h50M275 252h-5M275 252v14M345 252h5M345 252v14M350 252h110M660 252h110M775 252h-5M775 252v14M845 252h5M845 252v14M850 252h10M865 252h-5M865 252h5M865 252v-14M870 252h20M1030 252h40M1075 252h-5M1075 252v14"/>
+<text x="60" y="286" textLength="140" lengthAdjust="spacingAndGlyphs">路径解析与权限</text>
+<text x="360" y="286" textLength="100" lengthAdjust="spacingAndGlyphs">训练进程写</text>
+<text x="470" y="286" textLength="70" lengthAdjust="spacingAndGlyphs">rank-07</text>
+<text x="580" y="286" textLength="100" lengthAdjust="spacingAndGlyphs">评测进程读</text>
+<text x="690" y="286" textLength="70" lengthAdjust="spacingAndGlyphs">rank-07</text>
+<text x="860" y="286" textLength="140" lengthAdjust="spacingAndGlyphs">租约与管理状态</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 280v-14M45 280v14M275 280v-14M275 280v14M345 280v-14M345 280v14M775 280v-14M775 280v14M845 280v-14M845 280v14M1075 280v-14M1075 280v14"/>
+<text x="60" y="314" textLength="60" lengthAdjust="spacingAndGlyphs">目录项</text>
+<text x="130" y="314" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="150" y="314" textLength="50" lengthAdjust="spacingAndGlyphs">inode</text>
+<text x="390" y="314" textLength="50" lengthAdjust="spacingAndGlyphs">write</text>
+<text x="450" y="314" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="470" y="314" textLength="50" lengthAdjust="spacingAndGlyphs">fsync</text>
+<text x="620" y="314" textLength="40" lengthAdjust="spacingAndGlyphs">open</text>
+<text x="670" y="314" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="690" y="314" textLength="40" lengthAdjust="spacingAndGlyphs">read</text>
+<text x="860" y="314" textLength="140" lengthAdjust="spacingAndGlyphs">心跳与配置版本</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 308v-14M45 308v14M275 308v-14M275 308v14M345 308v-14M345 308v14M775 308v-14M775 308v14M845 308v-14M845 308v14M1075 308v-14M1075 308v14"/>
+<text x="60" y="342" textLength="20" lengthAdjust="spacingAndGlyphs">按</text>
+<text x="90" y="342" textLength="50" lengthAdjust="spacingAndGlyphs">inode</text>
+<text x="150" y="342" textLength="40" lengthAdjust="spacingAndGlyphs">合批</text>
+<text x="200" y="342" textLength="40" lengthAdjust="spacingAndGlyphs">sync</text>
+<text x="510" y="342" textLength="40" lengthAdjust="spacingAndGlyphs">内核</text>
+<text x="560" y="342" textLength="40" lengthAdjust="spacingAndGlyphs">FUSE</text>
+<text x="860" y="342" textLength="160" lengthAdjust="spacingAndGlyphs">目标状态与链顺序</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 336v-14M45 336v14M275 336v-14M275 336v14M345 336v-14M345 336v14M395 336v-14M395 336h5M400 336h100M610 336h100M715 336v-14M715 336h-5M775 336v-14M775 336v14M845 336v-14M845 336v14M1075 336v-14M1075 336v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 364v-14M45 364h5M45 364v14M50 364h220M275 364v-14M275 364h-5M275 364v14M345 364v-14M345 364h5M345 364v14M350 364h420M775 364v-14M775 364h-5M775 364v14M845 364v-14M845 364h5M845 364v14M850 364h220M1075 364v-14M1075 364h-5M1075 364v14"/>
+<text x="60" y="398" textLength="60" lengthAdjust="spacingAndGlyphs">create</text>
+<text x="130" y="398" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="150" y="398" textLength="60" lengthAdjust="spacingAndGlyphs">lookup</text>
+<path fill="#c04719" transform="translate(285 392) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="300" y="398" textLength="10" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="360" y="398" textLength="100" lengthAdjust="spacingAndGlyphs">MetaClient</text>
+<text x="650" y="398" textLength="110" lengthAdjust="spacingAndGlyphs">MgmtdClient</text>
+<text x="800" y="398" textLength="10" lengthAdjust="spacingAndGlyphs">2</text>
+<path fill="#c04719" transform="translate(835 392) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="860" y="398" textLength="140" lengthAdjust="spacingAndGlyphs">getRoutingInfo</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 392v-14M45 392v14M275 392v-14M275 392v14M290 392h10M310 392h30M345 392v-14M345 392v14M775 392v-14M775 392v14M780 392h20M810 392h20M845 392v-14M845 392v14M1075 392v-14M1075 392v14"/>
+<text x="60" y="426" textLength="180" lengthAdjust="spacingAndGlyphs">返回文件身份与布局</text>
+<path fill="#c04719" transform="translate(335 420) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="360" y="426" textLength="50" lengthAdjust="spacingAndGlyphs">inode</text>
+<text x="420" y="426" textLength="10" lengthAdjust="spacingAndGlyphs">+</text>
+<text x="440" y="426" textLength="60" lengthAdjust="spacingAndGlyphs">layout</text>
+<text x="650" y="426" textLength="110" lengthAdjust="spacingAndGlyphs">RoutingInfo</text>
+<path fill="#c04719" transform="translate(785 420) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="860" y="426" textLength="160" lengthAdjust="spacingAndGlyphs">表版本和实际成员</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 420v-14M45 420v14M275 420v-14M275 420v14M280 420h50M345 420v-14M345 420v14M775 420v-14M775 420v14M790 420h50M845 420v-14M845 420v14M1075 420v-14M1075 420v14"/>
+<text x="60" y="454" textLength="40" lengthAdjust="spacingAndGlyphs">sync</text>
+<text x="110" y="454" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="130" y="454" textLength="70" lengthAdjust="spacingAndGlyphs">closeV2</text>
+<path fill="#c04719" transform="translate(285 448) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="300" y="454" textLength="10" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="860" y="454" textLength="160" lengthAdjust="spacingAndGlyphs">generateNewChain</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 448v-14M45 448v14M275 448v-14M275 448v14M290 448h10M310 448h30M345 448v-14M345 448v14M405 448v-14M405 448v14M705 448v-14M705 448v14M775 448v-14M775 448v14M845 448v-14M845 448v14M1075 448v-14M1075 448v14"/>
+<text x="60" y="482" textLength="60" lengthAdjust="spacingAndGlyphs">rename</text>
+<text x="130" y="482" textLength="120" lengthAdjust="spacingAndGlyphs">发布版本目录</text>
+<path fill="#c04719" transform="translate(475 476) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="490" y="482" textLength="130" lengthAdjust="spacingAndGlyphs">PioV::chunkIo</text>
+<path fill="#c04719" transform="translate(635 476) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<path fill="#c04719" transform="translate(905 476) rotate(270)" d="M-5 -6L6 0L-5 6Z"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 476v-14M45 476v14M275 476v-14M275 476v14M345 476v-14M345 476v14M405 476v-14M405 476h5M410 476h60M640 476h60M705 476v-14M705 476h-5M775 476v-14M775 476v14M845 476v-14M845 476v14M1075 476v-14M1075 476v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 504v-14M45 504h5M50 504h220M275 504v-14M275 504h-5M345 504v-14M345 504v14M545 504v-14M545 504v14M775 504v-14M775 504v14M845 504v-14M845 504v14M905 504v-14M905 504v14M1075 504v-14M1075 504v14"/>
+<text x="400" y="538" textLength="70" lengthAdjust="spacingAndGlyphs">ChunkId</text>
+<text x="480" y="538" textLength="10" lengthAdjust="spacingAndGlyphs">+</text>
+<text x="500" y="538" textLength="80" lengthAdjust="spacingAndGlyphs">块内区间</text>
+<text x="590" y="538" textLength="10" lengthAdjust="spacingAndGlyphs">+</text>
+<text x="610" y="538" textLength="70" lengthAdjust="spacingAndGlyphs">ChainId</text>
+<text x="920" y="538" textLength="80" lengthAdjust="spacingAndGlyphs">目标上报</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M345 532v-14M345 532v14M775 532v-14M775 532v14M845 532v-14M845 532v14M905 532v-14M905 532v14M1075 532v-14M1075 532v14"/>
+<text x="60" y="566" textLength="100" lengthAdjust="spacingAndGlyphs">协调者等齐</text>
+<text x="170" y="566" textLength="20" lengthAdjust="spacingAndGlyphs">64</text>
+<text x="200" y="566" textLength="60" lengthAdjust="spacingAndGlyphs">份结果</text>
+<path fill="#c04719" transform="translate(545 560) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="566" textLength="120" lengthAdjust="spacingAndGlyphs">链成员变化后</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M345 560v-14M345 560v14M775 560v-14M775 560v14M845 560v-14M845 560v14M905 560v-14M905 560v14M1075 560v-14M1075 560v14"/>
+<text x="70" y="594" textLength="100" lengthAdjust="spacingAndGlyphs">再发起两次</text>
+<text x="180" y="594" textLength="60" lengthAdjust="spacingAndGlyphs">rename</text>
+<text x="390" y="594" textLength="130" lengthAdjust="spacingAndGlyphs">StorageClient</text>
+<text x="540" y="594" textLength="180" lengthAdjust="spacingAndGlyphs">分组、合批、选目标</text>
+<text x="920" y="594" textLength="120" lengthAdjust="spacingAndGlyphs">各端独立刷新</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M345 588v-14M345 588v14M775 588v-14M775 588v14M845 588v-14M845 588v14M905 588v-14M905 588v14M1075 588v-14M1075 588v14"/>
+<text x="370" y="622" textLength="80" lengthAdjust="spacingAndGlyphs">写到链头</text>
+<text x="620" y="622" textLength="120" lengthAdjust="spacingAndGlyphs">读选可用副本</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M345 616v-14M345 616v14M775 616v-14M775 616v14M845 616v-14M845 616v14M905 616v-14M905 616v14M1075 616v-14M1075 616v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M345 644v-14M345 644h5M350 644h40M395 644h-5M395 644h5M395 644v14M400 644h290M695 644h-5M695 644h5M695 644v14M700 644h70M775 644v-14M775 644h-5M845 644v-14M845 644h5M850 644h50M905 644h-5M905 644h5M905 644v14M910 644h160M1075 644v-14M1075 644h-5"/>
+<path fill="#c04719" transform="translate(905 672) rotate(270)" d="M-5 -6L6 0L-5 6Z"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M395 672v-14M395 672v14M695 672v-14M695 672v14"/>
+<text x="290" y="706" textLength="10" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="310" y="706" textLength="20" lengthAdjust="spacingAndGlyphs">写</text>
+<text x="770" y="706" textLength="10" lengthAdjust="spacingAndGlyphs">6</text>
+<text x="790" y="706" textLength="20" lengthAdjust="spacingAndGlyphs">读</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M165 700h5M165 700v14M170 700h110M340 700h50M395 700v-14M395 700h-5M695 700v-14M695 700h5M700 700h60M820 700h60M885 700h-5M885 700v14M905 700v-14M905 700v14"/>
+<text x="920" y="734" textLength="40" lengthAdjust="spacingAndGlyphs">心跳</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M165 728v-14M165 728v14M885 728v-14M885 728v14M905 728v-14M905 728v14"/>
+<path fill="#c04719" transform="translate(165 756) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<path fill="#c04719" transform="translate(885 756) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M905 756v-14M905 756v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 784h5M45 784v14M50 784h110M165 784h-5M165 784h5M165 784v-14M170 784h140M315 784h-5M315 784v14M425 784h5M425 784v14M430 784h260M695 784h-5M695 784v14M805 784h5M805 784v14M810 784h70M885 784h-5M885 784h5M885 784v-14M890 784h10M905 784h-5M905 784h5M905 784v-14M910 784h160M1075 784h-5M1075 784v14"/>
+<text x="130" y="818" textLength="70" lengthAdjust="spacingAndGlyphs">Storage</text>
+<text x="210" y="818" textLength="10" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="510" y="818" textLength="70" lengthAdjust="spacingAndGlyphs">Storage</text>
+<text x="590" y="818" textLength="10" lengthAdjust="spacingAndGlyphs">B</text>
+<text x="890" y="818" textLength="70" lengthAdjust="spacingAndGlyphs">Storage</text>
+<text x="970" y="818" textLength="10" lengthAdjust="spacingAndGlyphs">C</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 812v-14M45 812v14M315 812v-14M315 812v14M425 812v-14M425 812v14M695 812v-14M695 812v14M805 812v-14M805 812v14M1075 812v-14M1075 812v14"/>
+<text x="60" y="846" textLength="80" lengthAdjust="spacingAndGlyphs">链头接收</text>
+<text x="150" y="846" textLength="50" lengthAdjust="spacingAndGlyphs">write</text>
+<text x="340" y="846" textLength="10" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="360" y="846" textLength="40" lengthAdjust="spacingAndGlyphs">更新</text>
+<text x="440" y="846" textLength="140" lengthAdjust="spacingAndGlyphs">按链版本找后继</text>
+<text x="720" y="846" textLength="10" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="740" y="846" textLength="40" lengthAdjust="spacingAndGlyphs">更新</text>
+<text x="820" y="846" textLength="120" lengthAdjust="spacingAndGlyphs">链尾，无后继</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 840v-14M45 840v14M315 840v-14M315 840v14M425 840v-14M425 840v14M695 840v-14M695 840v14M805 840v-14M805 840v14M1075 840v-14M1075 840v14"/>
+<text x="60" y="874" textLength="70" lengthAdjust="spacingAndGlyphs">Persist</text>
+<path fill="#c04719" transform="translate(415 868) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="440" y="874" textLength="70" lengthAdjust="spacingAndGlyphs">Persist</text>
+<path fill="#c04719" transform="translate(795 868) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="820" y="874" textLength="70" lengthAdjust="spacingAndGlyphs">Persist</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 868v-14M45 868v14M315 868v-14M315 868v14M320 868h90M425 868v-14M425 868v14M695 868v-14M695 868v14M700 868h90M805 868v-14M805 868v14M1075 868v-14M1075 868v14"/>
+<text x="60" y="902" textLength="60" lengthAdjust="spacingAndGlyphs">Commit</text>
+<text x="130" y="902" textLength="120" lengthAdjust="spacingAndGlyphs">后回复客户端</text>
+<path fill="#c04719" transform="translate(325 896) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="440" y="902" textLength="80" lengthAdjust="spacingAndGlyphs">核对，再</text>
+<text x="530" y="902" textLength="60" lengthAdjust="spacingAndGlyphs">Commit</text>
+<path fill="#c04719" transform="translate(705 896) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="820" y="902" textLength="20" lengthAdjust="spacingAndGlyphs">先</text>
+<text x="850" y="902" textLength="60" lengthAdjust="spacingAndGlyphs">Commit</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 896v-14M45 896v14M315 896v-14M315 896v14M330 896h90M425 896v-14M425 896v14M695 896v-14M695 896v14M710 896h90M805 896v-14M805 896v14M1075 896v-14M1075 896v14"/>
+<text x="60" y="930" textLength="160" lengthAdjust="spacingAndGlyphs">返回版本与校验值</text>
+<text x="340" y="930" textLength="10" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="360" y="930" textLength="40" lengthAdjust="spacingAndGlyphs">确认</text>
+<text x="440" y="930" textLength="160" lengthAdjust="spacingAndGlyphs">转回版本与校验值</text>
+<text x="720" y="930" textLength="10" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="740" y="930" textLength="40" lengthAdjust="spacingAndGlyphs">确认</text>
+<text x="820" y="930" textLength="80" lengthAdjust="spacingAndGlyphs">此例也从</text>
+<text x="910" y="930" textLength="10" lengthAdjust="spacingAndGlyphs">C</text>
+<text x="930" y="930" textLength="60" lengthAdjust="spacingAndGlyphs">读数据</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 924v-14M45 924v14M315 924v-14M315 924v14M425 924v-14M425 924v14M695 924v-14M695 924v14M805 924v-14M805 924v14M1075 924v-14M1075 924v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 952v-14M45 952h5M50 952h260M315 952v-14M315 952h-5M425 952v-14M425 952h5M430 952h260M695 952v-14M695 952h-5M805 952v-14M805 952h5M810 952h260M1075 952v-14M1075 952h-5"/>
+<text x="60" y="1014" textLength="80" lengthAdjust="spacingAndGlyphs">展开任一</text>
+<text x="150" y="1014" textLength="70" lengthAdjust="spacingAndGlyphs">Storage</text>
+<text x="230" y="1014" textLength="340" lengthAdjust="spacingAndGlyphs">节点，省略内联、缓存命中和错误处理</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1036h5M65 1036v14M70 1036h980M1055 1036h-5M1055 1036v14"/>
+<text x="80" y="1070" textLength="150" lengthAdjust="spacingAndGlyphs">StorageOperator</text>
+<path fill="#c04719" transform="translate(265 1064) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="280" y="1070" textLength="90" lengthAdjust="spacingAndGlyphs">TargetMap</text>
+<text x="380" y="1070" textLength="80" lengthAdjust="spacingAndGlyphs">定位本机</text>
+<text x="470" y="1070" textLength="260" lengthAdjust="spacingAndGlyphs">target、校验链版本、查后继</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1064v-14M65 1064v14M240 1064h20M1055 1064v-14M1055 1064v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1092v-14M65 1092v14M155 1092v-14M155 1092v14M1055 1092v-14M1055 1092v14"/>
+<text x="180" y="1126" textLength="20" lengthAdjust="spacingAndGlyphs">写</text>
+<path fill="#c04719" transform="translate(225 1120) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="240" y="1126" textLength="100" lengthAdjust="spacingAndGlyphs">更新线程与</text>
+<text x="350" y="1126" textLength="50" lengthAdjust="spacingAndGlyphs">Chunk</text>
+<text x="410" y="1126" textLength="60" lengthAdjust="spacingAndGlyphs">Engine</text>
+<path fill="#c04719" transform="translate(495 1120) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="510" y="1126" textLength="240" lengthAdjust="spacingAndGlyphs">分配位置，写本地数据文件</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1120v-14M65 1120v14M155 1120v-14M155 1120h5M155 1120v14M160 1120h10M210 1120h10M480 1120h10M1055 1120v-14M1055 1120v14"/>
+<text x="360" y="1154" textLength="70" lengthAdjust="spacingAndGlyphs">Persist</text>
+<text x="440" y="1154" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="460" y="1154" textLength="60" lengthAdjust="spacingAndGlyphs">Commit</text>
+<path fill="#c04719" transform="translate(545 1148) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="560" y="1154" textLength="40" lengthAdjust="spacingAndGlyphs">本机</text>
+<text x="610" y="1154" textLength="70" lengthAdjust="spacingAndGlyphs">RocksDB</text>
+<text x="690" y="1154" textLength="60" lengthAdjust="spacingAndGlyphs">元数据</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1148v-14M65 1148v14M155 1148v-14M155 1148v14M335 1148v-14M335 1148h5M340 1148h10M530 1148h10M1055 1148v-14M1055 1148v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1176v-14M65 1176v14M155 1176v-14M155 1176v14M1055 1176v-14M1055 1176v14"/>
+<text x="180" y="1210" textLength="20" lengthAdjust="spacingAndGlyphs">读</text>
+<path fill="#c04719" transform="translate(225 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="240" y="1210" textLength="160" lengthAdjust="spacingAndGlyphs">引擎取已提交位置</text>
+<path fill="#c04719" transform="translate(425 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="440" y="1210" textLength="70" lengthAdjust="spacingAndGlyphs">AioRead</text>
+<text x="520" y="1210" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="540" y="1210" textLength="80" lengthAdjust="spacingAndGlyphs">io_uring</text>
+<path fill="#c04719" transform="translate(645 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="660" y="1210" textLength="100" lengthAdjust="spacingAndGlyphs">数据缓冲区</text>
+<path fill="#c04719" transform="translate(785 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="800" y="1210" textLength="40" lengthAdjust="spacingAndGlyphs">RDMA</text>
+<text x="850" y="1210" textLength="80" lengthAdjust="spacingAndGlyphs">回评测机</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1204v-14M65 1204v14M155 1204v-14M155 1204h5M160 1204h10M210 1204h10M410 1204h10M630 1204h10M770 1204h10M1055 1204v-14M1055 1204v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M65 1232v-14M65 1232h5M70 1232h980M1055 1232v-14M1055 1232h-5"/>
+</g>
+</svg>

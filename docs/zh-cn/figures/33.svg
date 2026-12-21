@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 1248" width="1140" height="1248" role="img" aria-labelledby="title">
+<title id="title">3FS · 33 · 四个切片、八个块和最后一次长度确认</title>
+<rect width="100%" height="100%" fill="#fbfcfe"/>
+<rect width="100%" height="76" fill="#122f46"/>
+<g font-family="system-ui, sans-serif" font-weight="bold">
+<text x="40" y="47" font-size="21" fill="#70e4ce">3FS / 33</text>
+<text x="172" y="47" font-size="23" fill="white">四个切片、八个块和最后一次长度确认</text>
+</g>
+<g fill="#142e42" font-family="Consolas, monospace" font-size="17">
+<text x="120" y="118" textLength="60" lengthAdjust="spacingAndGlyphs">写进程</text>
+<text x="200" y="118" textLength="60" lengthAdjust="spacingAndGlyphs">Python</text>
+<text x="270" y="118" textLength="10" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="290" y="118" textLength="10" lengthAdjust="spacingAndGlyphs">C</text>
+<text x="570" y="118" textLength="40" lengthAdjust="spacingAndGlyphs">同机</text>
+<text x="630" y="118" textLength="40" lengthAdjust="spacingAndGlyphs">FUSE</text>
+<text x="680" y="118" textLength="80" lengthAdjust="spacingAndGlyphs">挂载进程</text>
+<text x="980" y="118" textLength="40" lengthAdjust="spacingAndGlyphs">集群</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 112h5M45 112v14M50 112h60M310 112h60M375 112h-5M375 112v14M505 112h5M505 112v14M510 112h50M770 112h60M835 112h-5M835 112v14"/>
+<text x="60" y="146" textLength="10" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="80" y="146" textLength="30" lengthAdjust="spacingAndGlyphs">MiB</text>
+<text x="120" y="146" textLength="70" lengthAdjust="spacingAndGlyphs">IOV，每</text>
+<text x="200" y="146" textLength="10" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="220" y="146" textLength="30" lengthAdjust="spacingAndGlyphs">MiB</text>
+<text x="260" y="146" textLength="80" lengthAdjust="spacingAndGlyphs">注册一块</text>
+<text x="580" y="146" textLength="180" lengthAdjust="spacingAndGlyphs">映射同一份共享内存</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 140v-14M45 140v14M375 140v-14M375 140v14M505 140v-14M505 140v14M835 140v-14M835 140v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 168v-14M45 168v14M65 168h5M65 168v14M70 168h60M135 168h-5M135 168h5M135 168v14M140 168h60M205 168h-5M205 168h5M205 168v14M210 168h60M275 168h-5M275 168h5M275 168v14M280 168h60M345 168h-5M345 168v14M375 168v-14M375 168v14M505 168v-14M505 168v14M525 168h5M525 168v14M530 168h280M815 168h-5M815 168v14M835 168v-14M835 168v14"/>
+<text x="90" y="202" textLength="10" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="160" y="202" textLength="10" lengthAdjust="spacingAndGlyphs">B</text>
+<text x="230" y="202" textLength="10" lengthAdjust="spacingAndGlyphs">C</text>
+<text x="300" y="202" textLength="10" lengthAdjust="spacingAndGlyphs">D</text>
+<text x="400" y="202" textLength="40" lengthAdjust="spacingAndGlyphs">共享</text>
+<text x="450" y="202" textLength="30" lengthAdjust="spacingAndGlyphs">IOV</text>
+<text x="540" y="202" textLength="50" lengthAdjust="spacingAndGlyphs">bufId</text>
+<text x="600" y="202" textLength="20" lengthAdjust="spacingAndGlyphs">加</text>
+<text x="630" y="202" textLength="60" lengthAdjust="spacingAndGlyphs">bufOff</text>
+<text x="700" y="202" textLength="100" lengthAdjust="spacingAndGlyphs">找数据切片</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 196v-14M45 196v14M65 196v-14M65 196v14M135 196v-14M135 196v14M205 196v-14M205 196v14M275 196v-14M275 196v14M345 196v-14M345 196v14M375 196v-14M375 196v14M505 196v-14M505 196v14M525 196v-14M525 196v14M815 196v-14M815 196v14M835 196v-14M835 196v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 224v-14M45 224v14M65 224v-14M65 224h5M70 224h60M135 224h-5M135 224h5M135 224v-14M140 224h60M205 224h-5M205 224h5M205 224v-14M210 224h60M275 224h-5M275 224h5M275 224v-14M280 224h60M345 224v-14M345 224h-5M375 224v-14M375 224v14M505 224v-14M505 224v14M525 224v-14M525 224h5M530 224h280M815 224v-14M815 224h-5M835 224v-14M835 224v14"/>
+<text x="60" y="258" textLength="100" lengthAdjust="spacingAndGlyphs">每块只用前</text>
+<text x="170" y="258" textLength="10" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="190" y="258" textLength="30" lengthAdjust="spacingAndGlyphs">MiB</text>
+<text x="520" y="258" textLength="260" lengthAdjust="spacingAndGlyphs">每笔检查注册区、文件和权限</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 252v-14M45 252v14M375 252v-14M375 252v14M505 252v-14M505 252v14M835 252v-14M835 252v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 280v-14M45 280h5M45 280v14M50 280h320M375 280v-14M375 280h-5M375 280v14M505 280v-14M505 280h5M505 280v14M510 280h320M835 280v-14M835 280h-5M835 280v14"/>
+<circle fill="#125d6b" cx="65" cy="308" r="8"/>
+<text x="65" y="312" text-anchor="middle" font-size="12" fill="white">1</text>
+<text x="80" y="314" textLength="70" lengthAdjust="spacingAndGlyphs">prepare</text>
+<text x="160" y="314" textLength="140" lengthAdjust="spacingAndGlyphs">四笔，尚未发布</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 308v-14M45 308v14M375 308v-14M375 308v14M505 308v-14M505 308v14M835 308v-14M835 308v14"/>
+<text x="60" y="342" textLength="90" lengthAdjust="spacingAndGlyphs">IoArgs[i]</text>
+<text x="160" y="342" textLength="10" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="180" y="342" textLength="160" lengthAdjust="spacingAndGlyphs">缓冲区与文件区间</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 336v-14M45 336v14M375 336v-14M375 336v14M505 336v-14M505 336v14M835 336v-14M835 336v14"/>
+<text x="60" y="370" textLength="30" lengthAdjust="spacingAndGlyphs">SQE</text>
+<text x="100" y="370" textLength="10" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="120" y="370" textLength="30" lengthAdjust="spacingAndGlyphs">(i,</text>
+<text x="160" y="370" textLength="90" lengthAdjust="spacingAndGlyphs">userdata)</text>
+<text x="400" y="370" textLength="40" lengthAdjust="spacingAndGlyphs">共享</text>
+<text x="450" y="370" textLength="20" lengthAdjust="spacingAndGlyphs">SQ</text>
+<text x="520" y="370" textLength="260" lengthAdjust="spacingAndGlyphs">等到看见批尾，才能认领整批</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 364v-14M45 364v14M375 364v-14M375 364v14M505 364v-14M505 364v14M835 364v-14M835 364v14"/>
+<circle fill="#125d6b" cx="65" cy="392" r="8"/>
+<text x="65" y="396" text-anchor="middle" font-size="12" fill="white">2</text>
+<text x="80" y="398" textLength="60" lengthAdjust="spacingAndGlyphs">submit</text>
+<text x="150" y="398" textLength="40" lengthAdjust="spacingAndGlyphs">设置</text>
+<text x="200" y="398" textLength="10" lengthAdjust="spacingAndGlyphs">D</text>
+<text x="220" y="398" textLength="100" lengthAdjust="spacingAndGlyphs">的批尾标志</text>
+<path fill="#c04719" transform="translate(495 392) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="520" y="398" textLength="160" lengthAdjust="spacingAndGlyphs">jobsToProcStrict</text>
+<text x="690" y="398" textLength="40" lengthAdjust="spacingAndGlyphs">检查</text>
+<text x="740" y="398" textLength="20" lengthAdjust="spacingAndGlyphs">CQ</text>
+<text x="770" y="398" textLength="40" lengthAdjust="spacingAndGlyphs">余量</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 392v-14M45 392v14M375 392v-14M375 392v14M380 392h110M505 392v-14M505 392v14M835 392v-14M835 392v14"/>
+<text x="60" y="426" textLength="80" lengthAdjust="spacingAndGlyphs">一次推进</text>
+<text x="150" y="426" textLength="190" lengthAdjust="spacingAndGlyphs">sqeHead，通知挂载端</text>
+<text x="400" y="426" textLength="80" lengthAdjust="spacingAndGlyphs">doorbell</text>
+<text x="570" y="426" textLength="180" lengthAdjust="spacingAndGlyphs">余量不足则本轮等待</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 420v-14M45 420v14M375 420v-14M375 420v14M505 420v-14M505 420v14M555 420v-14M555 420v14M835 420v-14M835 420v14"/>
+<path fill="#c04719" transform="translate(555 448) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 448v-14M45 448v14M375 448v-14M375 448v14M505 448v-14M505 448v14M835 448v-14M835 448v14"/>
+<text x="60" y="482" textLength="20" lengthAdjust="spacingAndGlyphs">SQ</text>
+<text x="90" y="482" textLength="100" lengthAdjust="spacingAndGlyphs">位置可重用</text>
+<path fill="#c04719" transform="translate(385 476) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="410" y="482" textLength="70" lengthAdjust="spacingAndGlyphs">sqeTail</text>
+<circle fill="#125d6b" cx="525" cy="476" r="8"/>
+<text x="525" y="480" text-anchor="middle" font-size="12" fill="white">3</text>
+<text x="540" y="482" textLength="140" lengthAdjust="spacingAndGlyphs">复制四项至一个</text>
+<text x="690" y="482" textLength="90" lengthAdjust="spacingAndGlyphs">IoRingJob</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 476v-14M45 476v14M375 476v-14M375 476v14M390 476h10M490 476h10M505 476v-14M505 476v14M835 476v-14M835 476v14"/>
+<text x="60" y="510" textLength="220" lengthAdjust="spacingAndGlyphs">参数槽和数据切片仍占用</text>
+<text x="960" y="510" textLength="70" lengthAdjust="spacingAndGlyphs">Storage</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 504v-14M45 504v14M375 504v-14M375 504v14M505 504v-14M505 504v14M555 504v-14M555 504v14M835 504v-14M835 504v14M905 504h5M905 504v14M910 504h40M1040 504h50M1095 504h-5M1095 504v14"/>
+<path fill="#c04719" transform="translate(555 532) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="538" textLength="80" lengthAdjust="spacingAndGlyphs">按链分组</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 532v-14M45 532v14M375 532v-14M375 532v14M505 532v-14M505 532v14M835 532v-14M835 532v14M905 532v-14M905 532v14M1095 532v-14M1095 532v14"/>
+<text x="60" y="566" textLength="160" lengthAdjust="spacingAndGlyphs">应用可做其他工作</text>
+<text x="520" y="566" textLength="40" lengthAdjust="spacingAndGlyphs">PioV</text>
+<text x="570" y="566" textLength="120" lengthAdjust="spacingAndGlyphs">逐项拆成两个</text>
+<text x="700" y="566" textLength="30" lengthAdjust="spacingAndGlyphs">512</text>
+<text x="740" y="566" textLength="30" lengthAdjust="spacingAndGlyphs">KiB</text>
+<text x="780" y="566" textLength="20" lengthAdjust="spacingAndGlyphs">写</text>
+<path fill="#c04719" transform="translate(895 560) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="566" textLength="80" lengthAdjust="spacingAndGlyphs">链头接收</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 560v-14M45 560v14M375 560v-14M375 560v14M505 560v-14M505 560v14M835 560v-14M835 560v14M840 560h50M905 560v-14M905 560v14M1095 560v-14M1095 560v14"/>
+<text x="60" y="594" textLength="40" lengthAdjust="spacingAndGlyphs">保留</text>
+<text x="110" y="594" textLength="10" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="130" y="594" textLength="20" lengthAdjust="spacingAndGlyphs">至</text>
+<text x="160" y="594" textLength="170" lengthAdjust="spacingAndGlyphs">D，不覆盖任何切片</text>
+<text x="520" y="594" textLength="10" lengthAdjust="spacingAndGlyphs">A</text>
+<text x="540" y="594" textLength="30" lengthAdjust="spacingAndGlyphs">0,1</text>
+<text x="600" y="594" textLength="10" lengthAdjust="spacingAndGlyphs">B</text>
+<text x="620" y="594" textLength="30" lengthAdjust="spacingAndGlyphs">2,3</text>
+<text x="680" y="594" textLength="10" lengthAdjust="spacingAndGlyphs">C</text>
+<text x="700" y="594" textLength="30" lengthAdjust="spacingAndGlyphs">4,5</text>
+<text x="760" y="594" textLength="10" lengthAdjust="spacingAndGlyphs">D</text>
+<text x="780" y="594" textLength="30" lengthAdjust="spacingAndGlyphs">6,7</text>
+<text x="920" y="594" textLength="140" lengthAdjust="spacingAndGlyphs">副本转发与提交</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 588v-14M45 588v14M375 588v-14M375 588v14M505 588v-14M505 588v14M835 588v-14M835 588v14M905 588v-14M905 588v14M1095 588v-14M1095 588v14"/>
+<text x="520" y="622" textLength="80" lengthAdjust="spacingAndGlyphs">finishIo</text>
+<text x="610" y="622" textLength="200" lengthAdjust="spacingAndGlyphs">按原请求合并八个结果</text>
+<path fill="#c04719" transform="translate(845 616) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="622" textLength="120" lengthAdjust="spacingAndGlyphs">返回逐项结果</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 616v-14M45 616v14M375 616v-14M375 616v14M505 616v-14M505 616v14M835 616v-14M835 616v14M850 616h50M905 616v-14M905 616v14M1095 616v-14M1095 616v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 644v-14M45 644v14M375 644v-14M375 644v14M505 644v-14M505 644v14M555 644v-14M555 644v14M835 644v-14M835 644v14M905 644v-14M905 644h5M910 644h180M1095 644v-14M1095 644h-5"/>
+<text x="400" y="678" textLength="40" lengthAdjust="spacingAndGlyphs">共享</text>
+<text x="450" y="678" textLength="20" lengthAdjust="spacingAndGlyphs">CQ</text>
+<path fill="#c04719" transform="translate(555 672) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="570" y="678" textLength="110" lengthAdjust="spacingAndGlyphs">finishWrite</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 672v-14M45 672v14M375 672v-14M375 672v14M505 672v-14M505 672v14M835 672v-14M835 672v14"/>
+<circle fill="#125d6b" cx="65" cy="700" r="8"/>
+<text x="65" y="704" text-anchor="middle" font-size="12" fill="white">4</text>
+<text x="80" y="706" textLength="40" lengthAdjust="spacingAndGlyphs">wait</text>
+<text x="130" y="706" textLength="100" lengthAdjust="spacingAndGlyphs">取回完成项</text>
+<path fill="#c04719" transform="translate(385 700) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="420" y="706" textLength="30" lengthAdjust="spacingAndGlyphs">CQE</text>
+<text x="520" y="706" textLength="120" lengthAdjust="spacingAndGlyphs">completeSqes</text>
+<text x="650" y="706" textLength="160" lengthAdjust="spacingAndGlyphs">写四项并通知一次</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 700v-14M45 700v14M375 700v-14M375 700v14M390 700h20M460 700h40M505 700v-14M505 700v14M835 700v-14M835 700v14"/>
+<text x="60" y="734" textLength="40" lengthAdjust="spacingAndGlyphs">推进</text>
+<text x="110" y="734" textLength="190" lengthAdjust="spacingAndGlyphs">cqeTail，归还参数槽</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 728v-14M45 728v14M375 728v-14M375 728v14M505 728v-14M505 728v14M835 728v-14M835 728v14"/>
+<text x="60" y="762" textLength="20" lengthAdjust="spacingAndGlyphs">按</text>
+<text x="90" y="762" textLength="10" lengthAdjust="spacingAndGlyphs">i</text>
+<text x="110" y="762" textLength="100" lengthAdjust="spacingAndGlyphs">取回切片和</text>
+<text x="220" y="762" textLength="60" lengthAdjust="spacingAndGlyphs">result</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 756v-14M45 756v14M375 756v-14M375 756v14M505 756v-14M505 756v14M835 756v-14M835 756v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 784v-14M45 784h5M45 784v14M50 784h320M375 784v-14M375 784h-5M375 784v14M505 784v-14M505 784h5M505 784v14M510 784h320M835 784v-14M835 784h-5M835 784v14"/>
+<circle fill="#125d6b" cx="65" cy="812" r="8"/>
+<text x="65" y="816" text-anchor="middle" font-size="12" fill="white">5</text>
+<text x="80" y="818" textLength="40" lengthAdjust="spacingAndGlyphs">核对</text>
+<text x="130" y="818" textLength="100" lengthAdjust="spacingAndGlyphs">A、B、C、D</text>
+<text x="240" y="818" textLength="20" lengthAdjust="spacingAndGlyphs">各</text>
+<text x="270" y="818" textLength="10" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="290" y="818" textLength="30" lengthAdjust="spacingAndGlyphs">MiB</text>
+<text x="980" y="818" textLength="40" lengthAdjust="spacingAndGlyphs">Meta</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 812v-14M45 812v14M375 812v-14M375 812v14M505 812v-14M505 812v14M835 812v-14M835 812v14M905 812h5M905 812v14M910 812h60M1030 812h60M1095 812h-5M1095 812v14"/>
+<text x="90" y="846" textLength="200" lengthAdjust="spacingAndGlyphs">缺项或失败，禁止发布</text>
+<text x="920" y="846" textLength="120" lengthAdjust="spacingAndGlyphs">返回文件属性</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 840v-14M45 840v14M65 840v-14M65 840h5M65 840v14M70 840h10M375 840v-14M375 840v14M505 840v-14M505 840v14M835 840v-14M835 840v14M905 840v-14M905 840v14M1095 840v-14M1095 840v14"/>
+<text x="90" y="874" textLength="210" lengthAdjust="spacingAndGlyphs">全对，force_fsync(fd)</text>
+<text x="410" y="874" textLength="50" lengthAdjust="spacingAndGlyphs">ioctl</text>
+<path fill="#c04719" transform="translate(495 868) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="520" y="874" textLength="120" lengthAdjust="spacingAndGlyphs">独占本挂载的</text>
+<text x="650" y="874" textLength="50" lengthAdjust="spacingAndGlyphs">inode</text>
+<text x="710" y="874" textLength="40" lengthAdjust="spacingAndGlyphs">门锁</text>
+<path fill="#c04719" transform="translate(895 868) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="874" textLength="100" lengthAdjust="spacingAndGlyphs">与截断版本</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 868v-14M45 868v14M65 868v-14M65 868h5M70 868h10M375 868v-14M375 868v14M380 868h20M470 868h20M505 868v-14M505 868v14M835 868v-14M835 868v14M840 868h50M905 868v-14M905 868v14M1095 868v-14M1095 868v14"/>
+<text x="570" y="902" textLength="120" lengthAdjust="spacingAndGlyphs">查长可带提示</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 896v-14M45 896v14M375 896v-14M375 896v14M505 896v-14M505 896v14M555 896v-14M555 896v14M835 896v-14M835 896v14M905 896v-14M905 896h5M910 896h180M1095 896v-14M1095 896h-5"/>
+<path fill="#c04719" transform="translate(555 924) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="960" y="930" textLength="70" lengthAdjust="spacingAndGlyphs">Storage</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 924v-14M45 924v14M375 924v-14M375 924v14M505 924v-14M505 924v14M835 924v-14M835 924v14M905 924h5M905 924v14M910 924h40M1040 924h50M1095 924h-5M1095 924v14"/>
+<text x="520" y="958" textLength="40" lengthAdjust="spacingAndGlyphs">stat</text>
+<text x="570" y="958" textLength="180" lengthAdjust="spacingAndGlyphs">后按布局查询相关链</text>
+<path fill="#c04719" transform="translate(895 952) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="958" textLength="100" lengthAdjust="spacingAndGlyphs">取末块位置</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 952v-14M45 952v14M375 952v-14M375 952v14M505 952v-14M505 952v14M835 952v-14M835 952v14M840 952h50M905 952v-14M905 952v14M1095 952v-14M1095 952v14"/>
+<text x="520" y="986" textLength="240" lengthAdjust="spacingAndGlyphs">取最大末端，附上截断版本</text>
+<path fill="#c04719" transform="translate(845 980) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="986" textLength="100" lengthAdjust="spacingAndGlyphs">与块内长度</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 980v-14M45 980v14M375 980v-14M375 980v14M505 980v-14M505 980v14M835 980v-14M835 980v14M850 980h50M905 980v-14M905 980v14M1095 980v-14M1095 980v14"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 1008v-14M45 1008v14M375 1008v-14M375 1008v14M505 1008v-14M505 1008v14M555 1008v-14M555 1008v14M835 1008v-14M835 1008v14M905 1008v-14M905 1008h5M910 1008h180M1095 1008v-14M1095 1008h-5"/>
+<path fill="#c04719" transform="translate(555 1036) rotate(90)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="980" y="1042" textLength="40" lengthAdjust="spacingAndGlyphs">Meta</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 1036v-14M45 1036v14M375 1036v-14M375 1036v14M505 1036v-14M505 1036v14M835 1036v-14M835 1036v14M905 1036h5M905 1036v14M910 1036h60M1030 1036h60M1095 1036h-5M1095 1036v14"/>
+<text x="520" y="1070" textLength="40" lengthAdjust="spacingAndGlyphs">sync</text>
+<text x="570" y="1070" textLength="40" lengthAdjust="spacingAndGlyphs">交由</text>
+<text x="620" y="1070" textLength="40" lengthAdjust="spacingAndGlyphs">Meta</text>
+<text x="670" y="1070" textLength="80" lengthAdjust="spacingAndGlyphs">确认长度</text>
+<path fill="#c04719" transform="translate(895 1064) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="1070" textLength="100" lengthAdjust="spacingAndGlyphs">合并或回查</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 1064v-14M45 1064v14M375 1064v-14M375 1064v14M505 1064v-14M505 1064v14M835 1064v-14M835 1064v14M840 1064h50M905 1064v-14M905 1064v14M1095 1064v-14M1095 1064v14"/>
+<text x="60" y="1098" textLength="200" lengthAdjust="spacingAndGlyphs">检查同步和关闭的结果</text>
+<path fill="#c04719" transform="translate(385 1092) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="420" y="1098" textLength="40" lengthAdjust="spacingAndGlyphs">应答</text>
+<text x="520" y="1098" textLength="160" lengthAdjust="spacingAndGlyphs">若提示取不到，由</text>
+<text x="690" y="1098" textLength="40" lengthAdjust="spacingAndGlyphs">Meta</text>
+<text x="740" y="1098" textLength="40" lengthAdjust="spacingAndGlyphs">查长</text>
+<path fill="#c04719" transform="translate(845 1092) rotate(180)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="920" y="1098" textLength="100" lengthAdjust="spacingAndGlyphs">必要时更新</text>
+<text x="1030" y="1098" textLength="50" lengthAdjust="spacingAndGlyphs">inode</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 1092v-14M45 1092v14M375 1092v-14M375 1092v14M390 1092h20M470 1092h30M505 1092v-14M505 1092v14M835 1092v-14M835 1092v14M850 1092h50M905 1092v-14M905 1092v14M1095 1092v-14M1095 1092v14"/>
+<circle fill="#125d6b" cx="65" cy="1120" r="8"/>
+<text x="65" y="1124" text-anchor="middle" font-size="12" fill="white">6</text>
+<text x="80" y="1126" textLength="200" lengthAdjust="spacingAndGlyphs">报告本分片的完成状态</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 1120v-14M45 1120v14M375 1120v-14M375 1120v14M505 1120v-14M505 1120v14M835 1120v-14M835 1120v14M905 1120v-14M905 1120h5M910 1120h180M1095 1120v-14M1095 1120h-5"/>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M45 1148v-14M45 1148h5M50 1148h320M375 1148v-14M375 1148h-5M505 1148v-14M505 1148h5M510 1148h320M835 1148v-14M835 1148h-5"/>
+<text x="80" y="1210" textLength="280" lengthAdjust="spacingAndGlyphs">协调者等齐所有分片并写好清单</text>
+<path fill="#c04719" transform="translate(395 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="410" y="1210" textLength="60" lengthAdjust="spacingAndGlyphs">rename</text>
+<text x="480" y="1210" textLength="80" lengthAdjust="spacingAndGlyphs">版本目录</text>
+<path fill="#c04719" transform="translate(595 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="610" y="1210" textLength="40" lengthAdjust="spacingAndGlyphs">替换</text>
+<text x="660" y="1210" textLength="60" lengthAdjust="spacingAndGlyphs">latest</text>
+<text x="730" y="1210" textLength="40" lengthAdjust="spacingAndGlyphs">链接</text>
+<path fill="#c04719" transform="translate(805 1204) rotate(0)" d="M-5 -6L6 0L-5 6Z"/>
+<text x="820" y="1210" textLength="180" lengthAdjust="spacingAndGlyphs">评测机固定版本读取</text>
+<path fill="none" stroke="#18766f" stroke-width="1.6" stroke-linecap="round" d="M370 1204h20M570 1204h20M780 1204h20"/>
+</g>
+</svg>

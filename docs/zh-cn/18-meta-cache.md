@@ -97,6 +97,66 @@ reader V=120                        v                          v
 
 设定 `scan_stale_for` 的意义是决定何时值得尝试恢复。真正给出安全上界的是屏障提交或已经兑现的部署约束。可从[丢确认和未知提交测试](../../tests/meta_cache_directory/client/TestWriter.cc#L153)观察各分支。
 
+<a name="flow-18"></a>
+
+### 一个名字创建成功后，负缓存和空目录页怎么办
+
+回到开头的两个 Meta。设 P 原来为空，A 在 FDB 读版本 120 缓存了两份答案，点查说没有 latest，列目录说已经到结尾。现在 B 创建 latest，拿到了提交版本 132，发给缓存目录的完成请求却未送达。A 下次还能把旧答案返回给客户端吗？
+
+假定请求已经穿过内核和客户端缓存，Meta 读缓存已开启，相关分片处于 Active，本地及分片下限均为 100。为便于画图，选取落在同一分片的两个不同桶 p、q，初值都是 105，只有 B 这一个写者。图中省略新 inode 的独立依赖。版本号均为推演值。
+
+**全景图 18　一次创建如何同时挡住两种旧答案** · [放大查看](figures/18.svg) · [全景索引](README.md#跨组件图解)
+
+```text
+┌─ Meta A  读者 ──────────────────────────────┐           ┌─ Meta B  写者 ──────────────────────────────┐
+│ lookup(P, latest)          list(P)          │           │ create(P, latest)                           │
+│       │                      │              │           │    │     TrackedTransaction                 │
+│       ▼                      ▼              │           │    ▼                                        │
+│ 负缓存 @120          空页 @120, stamp=105   │           │  DENT(P, latest) ─┬─ 完整键 ─► p            │
+│       │                      │              │           │    │              └─ 前缀 P ─► q            │
+│       └────► Validator ◄─────┘              │           │    │                                        │
+│                 │                           │           │    ▼                                        │
+│      ControlView 许可和分片下限             │           │  [1] 固定读版本，声明读冲突                 │
+│                 │                           │           │    │                                        │
+│          [4] 按需验证桶值                   │           │  [2] beginBatch ─OK► [3] 提交业务事务       │
+│          点桶 p 或前缀桶 q                  │           │    │                  │     │ B 得到 132  │ │
+└─────────────────┬───────────────────────────┘           └────┼──────────────────┼─────┼─────────────┼─┘
+                  │ RDMA READ                                  │ 登记 p、q        │     │             ▲
+                  │ 每桶 8 B                                   │ 携带 token t     │     │             │
+                  ▼                                            ▼                  │     │             │
+┌─ 缓存目录进程  DirectoryShard ──────────────────────────────────────────────┐   │     │ DENT+inode  │
+│ 公开表                                  私有登记                            │   │     │             │
+│ ┌───────┬────────────┬──────────┐         attempt + shard                   │   │     │             │
+│ │ 桶号  │  begin 后  │ 恢复成功 │         startedAt                         │   │     │ 提交版本    │
+│ ├───────┼────────────┼──────────┤         commitFence = token(t)            │ finish  │ 132         │
+│ │   p   │   Locked   │    180   │         buckets = [p, q]                  │ 未送达  │             │
+│ │   q   │   Locked   │    180   │              │                            │   │     │             │
+│ └───────┴────────────┴──────────┘              ▼                            │ X◄┘     │             │
+│            ▲                             [5] recoverBatch                   │         │             │
+│            └──── 复核登记，最后一个写者退出 ───┘                            │         │             │
+└────────────────────────────────────────────────┬────────────────────────────┘         │             │
+                                                 │                  ▲                   │             │
+[4] Locked 时，A 直接向 FDB 回源                 │ 屏障事务         │ 返回 180          │             │
+      │                                          │                  │                   │             │
+      ▼                                          ▼                  │                   ▼             │
+┌─ FoundationDB ────────────────────────────────────────────────────┴─────────────────────────────────┴─┐
+│ 读事务                          屏障事务                         业务事务                             │
+│ snapshotGetNoFill               fenceTokens(t)                   写目录项和 inode                     │
+│ 或目录范围读                    写冲突 RDCF(t)                   读冲突 RDCF(t) 与 RDCC(shard)        │
+│                                      └──────── 同一 token ─────────────┘                              │
+├───────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 独立控制记录 RDCC(shard)   模式、实例、RDMA 描述符、版本下限 ──► 两端 ControlView 周期刷新            │
+└───────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+**1、2 从右上角跟踪写者。** B 在[同一次准备](../../src/meta_cache_directory/client/Writer.cc#L150)中固定业务读版本，选定 token t。它给控制键和屏障键分别声明读冲突，前者防止分片切换，后者供迟到提交检查。同一目录项派生出两个桶，目录进程[先记私有登记，再把公开字置为 Locked](../../src/meta_cache_directory/server/DirectoryShard.cc#L297)。登记成功、许可仍有效，B 才能[提交业务事务](../../src/meta_cache_directory/client/TrackedTransaction.h#L159)。整个过程无需定位曾读过 P 的所有 Meta。
+
+**3、4 分清提交结果与读者许可。** 132 已经生效，B [等过一次 finish 后保留提交结果](../../src/meta_cache_directory/client/Writer.cc#L86)。图中的 X 特指请求没到目录进程。若只丢了回复，目录进程可能早已处理完。此时在 A 各做一次新查询，两个桶若仍为 Locked，点查[移除候选且禁止本事务回填](../../src/meta/components/MetaCache.cc#L608)，列目录[丢弃本次取到的片段并回源](../../src/meta/components/MetaCache.cc#L803)。只要新读快照已包含这笔创建，A 就能从 FDB 读到 latest。RDMA 只传校验字，文件名和属性不经过目录进程。
+
+**5 比较恢复前后两次独立的读。** 假设另一个 Meta 还保留同样的旧副本。目录进程对 t [提交写冲突范围](../../src/meta_cache_directory/common/ControlStore.cc#L333)，成功后[复核登记](../../src/meta_cache_directory/server/DirectoryShard.cc#L537)，把两桶上界推到 180。这个数代表恢复屏障，文件创建仍发生在 132。点查用[读版本与桶值比较](../../src/meta_cache_directory/client/Validator.cc#L47)，120 小于 180。列目录则将片段的旧印记 105 与[新的印记](../../src/meta_cache_directory/client/Validator.cc#L106) `max(180, 100)` 比较，[不相等就不能拼页](../../src/meta/components/MetaCache.cc#L813)。即使列目录的事务早已固定在版本 150，能看见 latest，也[不能把这份结果标为 180 回填](../../src/meta/components/MetaCache.cc#L722)。
+
+验证时可沿两条故障分支读测试。[屏障失败](../../tests/meta_cache_directory/server/TestDirectoryShard.cc#L762)时桶保持 Locked，[旧快照读目录](../../tests/meta/components/TestMetaCache.cc#L674)时可以向本次调用者返回该快照的内容，缓存占用仍为零。
+
 ## 6. 目录进程宕机后，为什么读写恢复时间不同
 
 [ControlView::refresh](../../src/meta_cache_directory/client/ControlView.cc#L24) 在一个新快照中读版本和全部控制记录，成功后整体发布，版本相同时按请求开始时间确定新旧。[许可期限](../../src/meta_cache_directory/common/Protocol.h#L43)是 5 秒，从刷新开始算。若某次刷新含重试共耗时 4 秒，拿到的许可只剩约 1 秒。[后台刷新](../../src/meta_cache_directory/client/ControlView.cc#L89)配置间隔为期限的三分之一。失败时旧许可继续老化。
